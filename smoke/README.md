@@ -5,7 +5,7 @@ tools, the figure scripts, the app's windows, and how all of these behave outsid
 input with a message, and leaves nothing behind. Run from the top folder (the one with `smoke/`):
 
 ```
-python smoke/run.py                       # quick: 83 checks, about 5 minutes on 10 cores
+python smoke/run.py                       # quick: 84 checks, about 5 minutes on 10 cores
 python smoke/run.py --level standard      # 88 checks: also workers, sources, regenerated caches (about 25 min)
 python smoke/run.py --level long          # 94 checks: also the full tests/ and make_figures.sh from scratch (hours)
 python smoke/run.py --only gui --only tools/tiny   # an area, or area/start of check names
@@ -29,7 +29,7 @@ unless `--keep`.
 | `checks/tools.py` | Each tool has what the app needs; every preset passes the settings check and saves and loads unchanged; presets describe the paper's runs; the parsers; a few short simulations through each tool write its files, summary and plots; block-0 hits through the tools; a results folder and a data file as sources; a `where` that matches nothing is refused. Standard: 1 or 4 workers give identical results; settings reach the simulations; every tool from every source | quick, standard |
 | `checks/figures.py` | Every figure script, drawing into another folder from the kept simulations, gives `output/`'s files exactly; a missing `CF_DATA` folder is refused; the scripts read the data folder given. Standard: Extended Data Figs. 3 and 7 simulate again to the same arrays. Long: `make_figures.sh` from scratch | quick, standard, long |
 | `checks/external.py` | The same results from another folder, from a copy in a path with spaces and non-ASCII letters, in a German locale, with a fake `model.py` on `PYTHONPATH`, and with no display | quick |
-| `checks/gui.py` | The launcher opens every window; every preset loads, and Save then Load JSON gives it back; another tool's or a broken settings file is refused; every number field refuses text; impossible settings, 0 workers and an unwritable folder are refused before running; each source shows its rows and each variant its vector entries; the parameter-range dialog; a short run in each window, its Results tab and every plot, Save Plots, and files equal to the command line's; the Results tab refuses another tool's folder; Pause, Stop and Back leave no process. Windows stay hidden; dialogs are stood in for | quick |
+| `checks/gui.py` | The launcher opens every window; every preset loads, and Save then Load JSON gives it back; another tool's or a broken settings file is refused; every number field refuses text; impossible settings, 0 workers and an unwritable folder are refused before running; each source shows its rows and each variant its vector entries; the parameter-range dialog; a short run in each window, its Results tab and every plot, Save Plots, and files equal to the command line's; the Results tab refuses another tool's folder; Pause, Stop and Back leave no process; the save folder (default, read-only copy, chosen and remembered, `--save-folder`) and file paths kept relative to the code. Windows stay hidden; dialogs are stood in for | quick |
 | `checks/long.py` | The five tests in `tests/` (`compare_with_full_code.py` only when `CF_FULL_CODE` and `CF_JOBS` name the lab's code and the cluster's job files) | long |
 
 ## How it works

@@ -21,20 +21,26 @@ SOURCES = list(kit.SOURCES)
 FORM = [("Simulations", "simulations"), ("Scoring", "scoring")]
 FIG3B_Y = f"{10 ** -0.5!r}, 1.0, {10 ** 0.5!r}, 10.0"     # Fig. 3b's four values of Y
 PRESETS = {
-    "fig3a_block0": {"label": "Fig. 3a, first block: energy-graded model at all 11 Y (11,000 runs, about 10 min)",
+    "fig3a_block0": {"name": "Energy-graded model at 11 values of Y, one block (11,000 runs, about 10 min)",
+                    "label": "Fig. 3a, first block: energy-graded model at all 11 Y (11,000 runs, about 10 min)",
                      "settings": {"simulations": {"variant": "e", "Y": "grid", "blocks": "0"}}},
-    "fig3a_null": {"label": "Fig. 3a null baseline, N0 = 1000, first block (1000 runs)",
+    "fig3a_null": {"name": "Null model started with 1000 organisms, one block (1000 runs)",
+                  "label": "Fig. 3a null baseline, N0 = 1000, first block (1000 runs)",
                    "settings": {"simulations": {"variant": "a", "Y": "1.0", "blocks": "0", "N0": 1000}}},
     # Fig. 3a in full and Fig. 3b: one preset per model variant (a run takes one variant)
-    **{f"fig3a_full_{v}": {"label": f"Fig. 3a in full, {name}: 11 Y, 100 blocks (1.1 million runs, days on a "
+    **{f"fig3a_full_{v}": {"name": f"{name[:1].upper()}{name[1:]} at 11 values of Y, 100 blocks (1.1 million runs, "
+                                    f"days)",
+                          "label": f"Fig. 3a in full, {name}: 11 Y, 100 blocks (1.1 million runs, days on a "
                                     f"workstation; the paper used a cluster)",
                            "settings": {"simulations": {"variant": v, "Y": "grid", "blocks": "0-99"}}}
        for v, name in (("e", "energy-graded model"), ("i", "hard-threshold model"))},
-    **{f"fig3b_{v}": {"label": f"Fig. 3b, {v}: {kit.VARIANTS[v][0]} at four Y, blocks 0-19 (80,000 runs; a cluster "
+    **{f"fig3b_{v}": {"name": f"{kit.VARIANTS[v][0]} at four values of Y, 20 blocks (80,000 runs; cluster-sized)",
+                     "label": f"Fig. 3b, {v}: {kit.VARIANTS[v][0]} at four Y, blocks 0-19 (80,000 runs; a cluster "
                                f"job)",
                       "settings": {"simulations": {"variant": v, "Y": FIG3B_Y, "blocks": "0-19"}}}
        for v in kit.VARIANTS},
-    "table4_Y10": {"label": "Extended Data Table 4, energy-graded model at Y = 10, first block (1000 runs)",
+    "table4_Y10": {"name": "Energy-graded model at Y = 10, one block (1000 runs)",
+                  "label": "Extended Data Table 4, energy-graded model at Y = 10, first block (1000 runs)",
                    "settings": {"simulations": {"variant": "e", "Y": "10.0", "blocks": "0"}}},
 }
 TESTS = ("survived", "persistence", "specialization", "exchange")      # the tests in turn (Methods, Scoring)

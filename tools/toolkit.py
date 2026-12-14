@@ -331,8 +331,8 @@ def rounded_y_warning(Ys):
     for Y in numbers(Ys, float):
         near = [g for g in Y_GRID if g != Y and abs(Y - g) < 0.01 * g]
         if near:
-            return (f"Y = {Y:g} is close to, but not, the grid value {near[0]!r}; these simulations differ from the "
-                    f"recorded ones")
+            return (f"Y = {Y:g} is close to, but not equal to, the Y value {near[0]!r} the recorded data used; these "
+                    f"simulations differ from the recorded ones")
     return ""
 
 

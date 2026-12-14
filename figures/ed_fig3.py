@@ -17,7 +17,7 @@ The simulated data are kept in output/ed_fig3.npz; delete that file to simulate 
 """
 # AI-WRITTEN (Claude Code, 2026-12), condensed from scripts/plot_trajectory_pair_supplementary.py; now simulates its
 # own data.
-# Changed 2026-12-14: docstring states which sets were capped at 5000 re-run hits (consistency check CC-010).
+# Changed 2026-12-14: docstring states which sets were capped at 5000 re-run hits.
 import os
 from concurrent.futures import ProcessPoolExecutor
 

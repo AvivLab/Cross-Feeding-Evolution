@@ -491,3 +491,42 @@ def stop_and_back_leave_nothing_running(ctx):
                 win.destroy()
             except Exception:
                 pass
+
+
+@check(needs=NEEDS)
+def save_folder_works_anywhere(ctx):
+    """The save folder: results/<tool> in the code folder while it can be written, else a folder in Documents; a
+    chosen folder (or --save-folder) is used by every window, and a chosen one in the next session too (its settings
+    file goes to a stand-in home here); a file inside the code folder is kept relative to it, one outside in full."""
+    from pathlib import Path
+    tk, analysis = app_modules()
+    tool = tool_module("hit_rates")
+    home = Path(ctx.tmp) / "home"
+    (home / "Documents").mkdir(parents=True)
+    config = home / "settings" / "app.json"
+    locked = Path(ctx.tmp) / "read only code"
+    locked.mkdir()
+    with mock.patch.object(analysis.Path, "home", return_value=home), \
+            mock.patch.object(analysis, "config_file", return_value=config), \
+            mock.patch.dict(analysis.SAVE, {"folder": None}):
+        ctx.equal(analysis.save_folder(tool), str(analysis.ROOT / "results" / "hit_rates"), "default save folder")
+        os.chmod(locked, 0o555)
+        try:
+            with mock.patch.object(analysis, "ROOT", locked):
+                ctx.equal(analysis.save_folder(tool), str(home / "Documents" / "No Built-In Winners results" /
+                                                          "hit_rates"), "save folder of a read-only copy")
+        finally:
+            os.chmod(locked, 0o755)
+        chosen = str(Path(ctx.tmp) / "my runs")
+        analysis.remember(chosen)
+        ctx.equal(analysis.save_folder(tool), chosen, "a chosen folder, in this session")
+        analysis.SAVE["folder"] = None
+        ctx.equal(analysis.save_folder(tool), chosen, "a chosen folder, in the next session")
+        analysis.remember(str(Path(ctx.tmp) / "once"), keep=False)
+        ctx.equal(analysis.save_folder(tool), str(Path(ctx.tmp) / "once"), "--save-folder")
+        analysis.SAVE["folder"] = None
+        ctx.equal(analysis.save_folder(tool), chosen, "--save-folder is not kept")
+        ctx.expect(not analysis.writable("/dev/null/x"), "a folder under a file counts as writable")
+    ctx.equal(analysis.portable(str(analysis.ROOT / "data" / "hit_counts.csv")), os.path.join("data", "hit_counts.csv"),
+              "a data file's path")
+    ctx.equal(analysis.portable("/elsewhere/x.csv"), "/elsewhere/x.csv", "a path outside the code folder")

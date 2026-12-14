@@ -1,8 +1,9 @@
-"""Figure 3: (a) energy-graded and null models, (b) all nine variants, (c) re-run success of hits.
+"""Figure 3: (a) energy-graded, hard-threshold and null models, (b) all nine variants, (c) re-run success of hits.
 
     python figures/fig3.py          # reads hit_counts.csv and rerun_success.csv; writes fig3.pdf
 """
 # AI-WRITTEN (Claude Code, 2026-12), condensed from scripts/plot_figure3_revision.py.
+# Changed 2026-12-14: panel a also draws the hard-threshold model.
 import os
 from collections import defaultdict
 
@@ -98,7 +99,8 @@ def wide_log_axis(ax):
 def panel_a(ax, rates):
     flat_line(ax, rates["a"][1.0], "Null model")
     curve(ax, rates["e"], color=PURPLE, marker="o", label="Energy-graded model")
-    ax.set_ylim(0, 1.08 * max(r[2] for r in rates["e"].values()))
+    curve(ax, rates["i"], color=ORANGE, marker="o", label="Hard-threshold model")   # 2026-12-14
+    ax.set_ylim(0, 1.08 * max(r[2] for v in "ei" for r in rates[v].values()))
     wide_log_axis(ax)
     ax.legend(loc="upper left", frameon=False, fontsize=10)
     style(ax, "a", "Simulations scored as\ncross-feeding (%)")

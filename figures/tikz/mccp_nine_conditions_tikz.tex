@@ -1,3 +1,4 @@
+% Changed 2026-12-14: panel titles in sentence case, 'energy-graded'/'graded' for 'differential'/'diff.', as in the text; b and d say 'graded' to fit, under the 'Energy-graded' row and column headings.
 % Fig. 2 (revision): every death x reproduction configuration in the campaign, as a 3 x 3 grid.
 % Rows: death rule (none / Eq. 2 / threshold at E <= 0).
 % Columns: reproduction rule (constant / Eq. 3 / threshold at E >= omega).
@@ -49,25 +50,25 @@
   xlabel={$E_i$}, ylabel={Probability},
 ]
   % --- row 1: no death ---
-  \nextgroupplot[title={\textbf{(a) Null Model}}]
+  \nextgroupplot[title={\textbf{(a) Null model}}]
     \mccpdeathnone \mccpdupflow \mccpoutflow
-  \nextgroupplot[title={\textbf{(b) Differential Reproduction}}]
+  \nextgroupplot[title={\textbf{(b) Graded reproduction}}]
     \mccpdeathnone \mccpdupsoft \mccpoutflow
-  \nextgroupplot[title={\textbf{(c) Threshold Reproduction}}]
+  \nextgroupplot[title={\textbf{(c) Threshold reproduction}}]
     \mccpdeathnone \mccpdupbinary \mccpoutflow
   % --- row 2: Eq. 2 death ---
-  \nextgroupplot[title={\textbf{(d) Differential Death}}]
+  \nextgroupplot[title={\textbf{(d) Graded death}}]
     \mccpdeathsoft \mccpdupconst \mccpoutflow
-  \nextgroupplot[title={\textbf{(e) Energy-Graded Model}}]
+  \nextgroupplot[title={\textbf{(e) Energy-graded model}}]
     \mccpdeathsoft \mccpdupsoft \mccpoutflow
-  \nextgroupplot[title={\textbf{(f) Diff.\ Death + Thr.\ Repro.}}]
+  \nextgroupplot[title={\textbf{(f) Graded death + thr.\ repro.}}]
     \mccpdeathsoft \mccpdupbinary \mccpoutflow
   % --- row 3: threshold death ---
-  \nextgroupplot[title={\textbf{(g) Threshold Death}}]
+  \nextgroupplot[title={\textbf{(g) Threshold death}}]
     \mccpdeathbinary \mccpdupconst \mccpoutflow
-  \nextgroupplot[title={\textbf{(h) Thr.\ Death + Diff.\ Repro.}}]
+  \nextgroupplot[title={\textbf{(h) Thr.\ death + graded repro.}}]
     \mccpdeathbinary \mccpdupsoft \mccpoutflow
-  \nextgroupplot[title={\textbf{(i) Hard-Threshold Model}}]
+  \nextgroupplot[title={\textbf{(i) Hard-threshold model}}]
     \mccpdeathbinary \mccpdupbinary \mccpoutflow
 \end{groupplot}
 

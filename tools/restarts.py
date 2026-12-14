@@ -32,7 +32,7 @@ DEFAULTS = {"simulations": dict(kit.SIMULATIONS, source="vector"),
                         "delta": pd.DELTA, "share": pd.SHARE, "n_continued": pd.N_CONTINUED,
                         "lengths": ", ".join(map(str, pd.LENGTHS))},
             "scoring": dict(kit.SCORING)}
-FORM = [("Parameter vector", "simulations"),
+FORM = [("Parameter set", "simulations"),
         ("Fresh runs and restarts", [
             ("restart.name", "Name", "text", "written in the results"),
             ("restart.seed_index", "Seed index", "int", "seeds 50,000,000 + 1,000,000 x (1 fresh, 3 restarts) + "
@@ -42,8 +42,8 @@ FORM = [("Parameter vector", "simulations"),
             ("restart.n_restarts", "Restarts per saved state", "int", "new seeds from each saved state"),
             ("restart.fractions", "Saved at fractions of the hit step", "text",
              "of the first step at which a hit scores"),
-            ("restart.delta", "Divergence delta", "float", "|A - A0| above which a cell has diverged"),
-            ("restart.share", "Divergence share", "float", "share of diverged cells for the second saved step")]),
+            ("restart.delta", "Divergence delta", "float", "|A - A0| above which an organism has diverged"),
+            ("restart.share", "Divergence share", "float", "share of diverged organisms for the second saved step")]),
         ("Continued runs", [("restart.n_continued", "Hits and non-hits continued", "int", "the first of each"),
                             ("restart.lengths", "Lengths", "text", "steps at which each is scored")]),
         ("Scoring", "scoring")]
@@ -54,7 +54,9 @@ def paper_conditions():
     out = {}
     for r in kit.read_csv(os.path.join(kit.DATA, "path_points.csv")):
         vector = {k: r[k] for k in kit.VECTOR if r.get(k)}
-        out[r["condition"]] = {"label": f"Fig. 4, {r['condition']}: {r['source']} (about 15 min on 10 cores)",
+        out[r["condition"]] = {"name": f"{kit.VARIANTS[r['variant']][0]} at Y = {float(r['Y']):.3g}: a recorded hit's "
+                                       f"parameters (about 15 min on 10 cores)",
+                               "label": f"Fig. 4, {r['condition']}: {r['source']} (about 15 min on 10 cores)",
                                "settings": {"simulations": {"source": "vector", "variant": r["variant"], "Y": r["Y"],
                                                             "N0": int(r["N0"]), "vector": vector},
                                             "restart": {"name": r["condition"], "seed_index": int(r["index"])}}}

@@ -16,7 +16,7 @@ The diagrams need `latexmk` with pdfLaTeX, and PyMuPDF for cropping. Each script
 | Figs. 1 and 2, Extended Data Fig. 1 | `tikz/build.sh` | TikZ sources in `tikz/` |
 | Fig. 3a, b | `fig3.py` | `hit_counts.csv` |
 | Fig. 3c | `fig3.py` | `rerun_success.csv`, set `revision` |
-| Fig. 4 | `fig4.py` | `path_fresh.csv`, `path_restarts.csv`, `path_continued.csv` |
+| Fig. 4; the between-run test quoted in the Results (`fig4_dispersion.txt`) | `fig4.py` | `path_fresh.csv`, `path_restarts.csv`, `path_continued.csv` |
 | Extended Data Fig. 2 | `ed_fig2.py` | `rerun_success.csv`, set `revision` |
 | Extended Data Fig. 3 | `ed_fig3.py` | simulated when run |
 | Extended Data Fig. 4 | `ed_fig5.py` | simulated when run (about 4 minutes on 10 cores) |
@@ -30,6 +30,6 @@ Script names follow the figure numbers of an earlier draft (`ed_fig5.py` draws E
 Extended Data Fig. 6); the table above is the current numbering.
 
 Output goes to `output/` (or `CF_OUT`): one PDF per figure (`ed_fig2.png` for Extended Data Fig. 2), `tables.txt`,
-`size_test.txt`, `scale_sizes.txt`, and `.npz` files with the simulated values of the figures that simulate. Inside
+`size_test.txt`, `fig4_dispersion.txt`, `scale_sizes.txt`, and `.npz` files with the simulated values of the figures that simulate. Inside
 the paper's repository, and with neither `CF_DATA` nor `CF_OUT` set, `ed_fig2.py` also refreshes the paper's copy in
 `../figures/Used/`.

@@ -34,14 +34,17 @@ FORM = [("Simulations", "simulations"),
                     ("detail.score", "Score every run", "bool", "off: traits only, faster")]),
         ("Scoring", "scoring")]
 PRESETS = {
-    "ed_fig3": {"label": "Extended Data Fig. 3: the five energy-graded hits drawn at random, every step "
+    "ed_fig3": {"name": "Five energy-graded hits, followed at every step (a few minutes)",
+               "label": "Extended Data Fig. 3: the five energy-graded hits drawn at random, every step "
                          "(a few minutes)",
                 "settings": {"simulations": {"source": "runs", "runs": ED_FIG3_RUNS},
                              "detail": {"runs": 5, "p_nr": True, "score": True}}},
-    "ed_fig6_graded": {"label": "Extended Data Fig. 6: energy-graded model, Y = 1, block 0, final traits (1000 runs)",
+    "ed_fig6_graded": {"name": "Energy-graded model at Y = 1, one block, final traits (1000 runs)",
+                      "label": "Extended Data Fig. 6: energy-graded model, Y = 1, block 0, final traits (1000 runs)",
                        "settings": {"simulations": {"source": "sampled", "variant": "e", "Y": "1.0", "N0": 100},
                                     "detail": {"runs": 0, "p_nr": False, "score": False}}},
-    "ed_fig6_null": {"label": "Extended Data Fig. 6: null model started with 1000, Y = 1, block 0, final traits",
+    "ed_fig6_null": {"name": "Null model started with 1000 organisms at Y = 1, one block, final traits",
+                    "label": "Extended Data Fig. 6: null model started with 1000, Y = 1, block 0, final traits",
                      "settings": {"simulations": {"source": "sampled", "variant": "a", "Y": "1.0", "N0": 1000},
                                   "detail": {"runs": 0, "p_nr": False, "score": False}}},
 }

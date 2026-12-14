@@ -1,6 +1,6 @@
-"""The window of one analysis of the paper (one of the scripts in code_release/tools/); app/main.py opens them.
+"""The window of one analysis tool (one of the scripts in code_release/tools/); app/main.py opens them.
 
-Setup tab: the settings form, the paper's settings for this analysis, Load/Save JSON, Defaults, the save folder, and
+Setup tab: the settings form, example settings to start from, Open/Save settings, Reset, the save folder, and
 Run, Pause, Stop and Back. Run saves the settings in a new folder inside the save folder and runs
 
     python tools/<tool>.py run <folder>/settings.json --out <folder>
@@ -33,64 +33,88 @@ from model import death_probability, reproduction_probability  # noqa: E402  (si
 
 # The analysis windows, in the launcher's order.
 TOOLS = ["hit_rates", "reruns", "restarts", "event_order", "population_size", "population_time", "trait_dynamics"]
-CHOICES = {"Y": ["grid"] + [repr(y) for y in kit.Y_GRID]}      # offered in the combo boxes
-VARIANT_NAMES = {v: f"{v}  {name}" for v, (name, _, _) in kit.VARIANTS.items()}   # the variant list, as shown
+ALL_Y = "all 11 Y values"           # shown for the tools' keyword "grid" (the paper says "Y values", not "grid")
+CHOICES = {"Y": [ALL_Y] + [repr(y) for y in kit.Y_GRID]}      # offered in the combo boxes
+
+
+def last_key(path):
+    """The last part of a settings path ("simulations.Y" -> "Y")."""
+    return path.rsplit(".", 1)[-1]
+
+
+def to_settings(key, text):
+    """A field's text as the settings hold it: "all 11 Y values" is the tools' keyword "grid"."""
+    return "grid" if key == "Y" and str(text).strip() == ALL_Y else text
+
+
+def on_form(key, value):
+    """A setting as the form shows it: the keyword "grid" (for Y) as "all 11 Y values"."""
+    return ALL_Y if key == "Y" and str(value).strip().lower() == "grid" else value
+# The four ways to choose the simulations (toolkit.SOURCES), as the window names them.
+SOURCE_NAMES = {"sampled": "Draw parameters at random", "runs": "Specific runs, by number",
+                "vector": "One parameter set", "file": "Runs from a file"}
+VARIANT_NAMES = {v: name for v, (name, _, _) in kit.VARIANTS.items()}   # the variant list, as shown
 # The parameter vector's entries: a label, and what the parameter is (its tooltip, and the ranges dialog).
-VECTOR_LABELS = {"cost": "cost c_m", "lam": "lambda", "eps": "epsilon", "omega": "omega", "p_const": "p_const",
-                 "phi_percent": "phi (%)", "A0": "A0", "E0": "E0", "mu": "mu", "sigma": "sigma"}
+VECTOR_LABELS = {"cost": "maintenance cost c_m", "lam": "death decay λ", "eps": "repro. steepness ε",
+                 "omega": "repro. midpoint ω", "p_const": "constant repro. p_c", "phi_percent": "flow fraction φ (%)",
+                 "A0": "initial Task A A0", "E0": "initial energy E_init", "mu": "mutation rate μ_m",
+                 "sigma": "mutation scale σ_m"}
 PARAMETERS = {
-    "cost": "energy each cell spends per step to stay alive",
-    "lam": "how fast the chance of death falls as energy rises (graded death: e^(-lambda E))",
-    "eps": "how steeply the chance of reproducing rises around omega (graded reproduction)",
-    "omega": "the energy at the middle of the reproduction curve, or the energy needed to divide (threshold)",
-    "p_const": "the chance of reproducing per step, the same at every energy",
-    "phi_percent": "the chance per step that a cell flows out; the medium is diluted by the same share (percent)",
-    "A0": "every cell's starting trait: its share of effort on Task A (Task B gets 1 - A)",
-    "E0": "every cell's starting energy",
-    "mu": "the chance that an offspring's trait mutates",
-    "sigma": "how far a mutation can move the trait (a new value within A ± sigma, kept in 0-1)",
+    "cost": "maintenance cost c_m: energy deducted from each organism every time step",
+    "lam": "death decay λ: death probability e^(-λE) above zero energy, when death is energy-graded",
+    "eps": "reproduction steepness ε: steepness of the sigmoid, when reproduction is energy-graded",
+    "omega": "reproduction midpoint ω: the sigmoid's midpoint energy when reproduction is energy-graded; the "
+             "division threshold when it is a threshold",
+    "p_const": "constant reproduction probability p_c per time step, when only death depends on energy",
+    "phi_percent": "flow fraction φ (in percent): each organism's outflow probability per time step, and the share of "
+                   "each metabolite washed out",
+    "A0": "initial Task A allocation A0: every organism's starting fraction of metabolic capacity allocated to Task A "
+          "(B = 1 - A)",
+    "E0": "initial energy E_init of every organism",
+    "mu": "mutation rate μ_m: probability that an offspring mutates",
+    "sigma": "mutation scale σ_m: largest trait step of a mutation (A stays within 0 and 1)",
 }
 # The death and reproduction rules a model variant combines (simulation/model.py, VARIANTS).
-DEATH = {"none": "no death (cells leave only by outflow)", "graded": "graded death: less likely with more energy",
+DEATH = {"none": "no death (organisms leave only by outflow)",
+         "graded": "energy-graded death: less likely with more energy",
          "threshold": "threshold death: only when energy runs out"}
 REPRODUCTION = {"constant": "constant reproduction, the same at every energy",
-                "graded": "graded reproduction: more likely with more energy",
+                "graded": "energy-graded reproduction: more likely with more energy",
                 "threshold": "threshold reproduction: divides once energy reaches omega"}
-VARIANT_TIP = "\n".join(f"{v}  {name}: {DEATH[d]}; {REPRODUCTION[r]}" for v, (name, d, r) in kit.VARIANTS.items())
+VARIANT_TIP = "\n".join(f"{name}: {DEATH[d]}; {REPRODUCTION[r]}" for name, d, r in kit.VARIANTS.values())
 SIM_FIELDS = [  # key, label, kind, shown for these sources, hint beside the field
     ("variant", "Model variant", "variant", {"sampled", "vector", "file"},
-     "one per run: a death rule with a reproduction rule, drawn below. For a file: only its rows of this variant"),
-    ("Y", "Y", "Y", {"sampled", "vector", "file"}, "energy from a unit of Task B, where a unit of Task A gives 1; one "
-                                                   "or more values, or 'grid' for 11 values from 10^-4 to 10 in half "
-                                                   "decades. For a file: a filter, blank for all"),
-    ("blocks", "Blocks", "text", {"sampled"}, "blocks of 1000 runs, e.g. 0 or 0-99; each block draws its own "
-                                              "parameter vectors and seeds"),
-    ("first", "First run in each block", "int", {"sampled"}, "where in each block to start: 0 to 999 (block 0 "
-                                                             "also goes on past 999)"),
-    ("count", "Runs per block", "int", {"sampled", "vector"}, "for a vector: the number of seeds, if none are given"),
+     "a death rule and a reproduction rule; their curves are drawn below"),
+    ("Y", "Y", "Y", {"sampled", "vector", "file"}, "Task B/Task A energy yield ratio: one or more values, or all 11 "
+                                                   "Y values, 10^-4 to 10"),
+    ("blocks", "Blocks", "text", {"sampled"}, "e.g. 0 or 0-9; each block draws its own parameters and seeds"),
+    ("first", "First run in each block", "int", {"sampled"}, "0 to 999"),
+    ("count", "Runs per block", "int", {"sampled", "vector"}, "up to 1000 (for one parameter set: seeds to try)"),
     ("runs", "Runs (variant Y run; ...)", "text", {"runs"}, "e.g. e 10 51234; e 1 2345, all of one variant "
                                                                  "(run = 1000 x block + r)"),
-    ("seeds", "Seeds", "text", {"vector"}, "e.g. 1-20 or 5, 9; blank: the seeds of block 0's first runs (Runs per "
-                                           "block of them)"),
+    ("seeds", "Seeds", "text", {"vector"}, "e.g. 1-20 or 5, 9; blank: as many standard seeds as 'Number of seeds'"),
     ("file", "File or folder", "file", {"file"}, "a CSV of runs, or a results folder of these tools"),
-    ("where", "Keep rows where", "text", {"file"}, "e.g. set=revision (column=value, several with commas)"),
+    ("where", "Keep rows where", "text", {"file"}, "e.g. variant=e (column=value, several with commas)"),
     ("hits_only", "Hits only", "bool", {"file", "sampled"}, "keep only the runs scored as hits (where scored)"),
-    ("N0", "Starting population N0", "int", {"sampled", "runs", "vector", "file"},
-     "cells at the start, each with trait A0 and energy E0; files with parameters carry their own"),
-    ("inflow", "Inflow of M1 per step", "float", {"sampled", "runs", "vector", "file"},
-     "units of the food M1 entering the medium each step; it sets how many cells the chemostat can feed"),
-    ("steps", "Time steps", "int", {"sampled", "runs", "vector", "file"},
-     "the length of each run; runs are scored at the last step"),
+    ("N0", "Initial population N0", "int", {"sampled", "runs", "vector", "file"},
+     "organisms at the start of each run"),
+    ("inflow", "M1 inflow", "float", {"sampled", "runs", "vector", "file"},
+     "M1 added per time step; sets how many organisms the chemostat can feed"),
+    ("steps", "Time steps G", "int", {"sampled", "runs", "vector", "file"},
+     "length of each run; runs are scored at the end"),
 ]
+# Rows whose label and hint differ for one source: key -> {source: (label, hint)}
+BY_SOURCE = {"count": {"vector": ("Number of seeds", "runs of the parameter set, each with its own seed")}}
 SCORING_FIELDS = [  # key, label, kind, hint beside the field
-    ("n_min", "Persistence: N above", "int", "a hit has more living cells than this at the last step (times k at "
+    ("n_min", "Persistence: N_G above", "int", "a hit has more organisms than this at the last time step (times k at "
                                              "population scale k)"),
-    ("s_min", "Specialization: S above", "float", "S runs from 0 (every cell splits its effort evenly between the "
-                                                  "tasks) to 1 (each cell does one task only)"),
-    ("p_min", "Exchange: P_nr above", "float", "P_nr: the percentage of drift runs with less exchange of M2 between "
-                                               "cells than the run itself"),
-    ("drift_runs", "Drift runs for P_nr", "int", "copies of the run with its numbers of deaths, births, mutations "
-                                                 "and outflows but cells chosen at random: no selection"),
+    ("s_min", "Specialization: S above", "float", "specialization index S: 0 when every organism is task-balanced, "
+                                                  "1 when each allocates all its capacity to one task"),
+    ("p_min", "Exchange vs drift: P_nr above", "float", "drift percentile P_nr: the percentage of matched drift runs "
+                                                      "with a lower exchange fraction X than the scored run"),
+    ("drift_runs", "Matched drift runs R", "int", "replays of the run with its numbers of deaths, reproductions, "
+                                                  "mutations and outflows, but organisms chosen at random: no "
+                                                  "selection"),
 ]
 CURVE_RUNS = 20                       # parameter vectors drawn as curves when the runs draw their own
 E_LOW, E_HIGH = -1.0, 10.0            # the energies the curves span
@@ -175,7 +199,7 @@ def blend(widget, a, b, share):
     return "#%02x%02x%02x" % tuple(mixed)
 
 
-def curve_plot(parent, E, curves, title, color, width=220, height=84):
+def curve_plot(parent, E, curves, title, color, width=230, height=110):
     """A small plot of chances (0 to 1) against energy E, one line per curve, with E <= 0 shaded; returns the
     canvas."""
     canvas = tk.Canvas(parent, width=width, height=height, background=TEXT_BG, borderwidth=0, highlightthickness=1,
@@ -202,6 +226,95 @@ def curve_plot(parent, E, curves, title, color, width=220, height=84):
         points = np.column_stack((xs, y(np.asarray(chances, dtype=float)))).ravel().tolist()
         canvas.create_line(*points, fill=color, width=2 if len(curves) == 1 else 1)
     return canvas
+
+
+# ---- where runs are saved -------------------------------------------------------------------------------------------
+
+APP_NAME = "No Built-In Winners"
+SAVE = {"folder": None}          # the save folder given at launch or chosen in this session; every window uses it
+
+
+def config_file():
+    """Where the app remembers the chosen save folder: the system's usual place for an app's settings."""
+    if sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
+    elif os.name == "nt":
+        base = Path(os.environ.get("APPDATA") or Path.home())
+    else:
+        base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return base / APP_NAME / "app.json"
+
+
+def writable(path):
+    """True if folders can be made at path: its nearest existing folder can be written."""
+    p = Path(path).expanduser().absolute()
+    while not p.exists():
+        if p.parent == p:
+            return False
+        p = p.parent
+    return p.is_dir() and os.access(p, os.W_OK | os.X_OK)
+
+
+def remembered():
+    """The save folder chosen in an earlier session, if it can still be written."""
+    try:
+        folder = json.loads(config_file().read_text()).get("save_folder")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return folder if isinstance(folder, str) and folder and writable(folder) else None
+
+
+def remember(folder, keep=True):
+    """Use folder in every window from now on; if keep, also in later sessions (if the settings can be written)."""
+    SAVE["folder"] = str(Path(folder).expanduser().absolute())
+    if keep:
+        try:
+            config_file().parent.mkdir(parents=True, exist_ok=True)
+            config_file().write_text(json.dumps({"save_folder": SAVE["folder"]}))
+        except OSError:
+            pass                                       # used for this session only
+
+
+def save_folder(tool):
+    """Where a window saves its runs at first: the folder given at launch or chosen (now or in an earlier session);
+    else results/<tool> in the code folder; else, if the code folder cannot be written (a shared or read-only
+    copy), a folder in Documents (or home)."""
+    chosen = SAVE["folder"] or remembered()
+    if chosen:
+        return chosen
+    if writable(ROOT / "results" / tool.NAME):
+        return str(ROOT / "results" / tool.NAME)
+    home = Path.home() / "Documents" if (Path.home() / "Documents").is_dir() else Path.home()
+    return str(home / f"{APP_NAME} results" / tool.NAME)
+
+
+def portable(path):
+    """A chosen file's path relative to the code folder when inside it (the tools read such paths from there), so
+    settings files work in another copy of the code; otherwise the full path."""
+    try:
+        return str(Path(path).resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        return path
+
+
+def nice_path(path):
+    """A path as short as it can be shown: from the code_release folder or from home if inside them."""
+    p = Path(path)
+    for base, name in ((ROOT, "code_release"), (Path.home(), "~")):
+        try:
+            return str(Path(name) / p.resolve().relative_to(base.resolve()))
+        except ValueError:
+            continue
+    return str(p)
+
+
+def flat(settings, prefix=""):
+    """Settings as 'section.key: value' lines, leaving out blank values."""
+    for key, value in settings.items():
+        if isinstance(value, dict):
+            yield from flat(value, f"{prefix}{key}.")
+        elif value not in ("", None, [], {}):
+            yield f"{prefix}{key}: {on_form(key, value)}"
 
 
 def shown(argv):
@@ -355,6 +468,7 @@ class Form:
     def __init__(self, parent, tool):
         self.tool, self.vars, self.kinds, self.labels = tool, {}, {}, {}
         self.sim_rows, self.vector_entries, self.bounds = {}, {}, {}
+        self.selected = tk.StringVar(value="")                # how many simulations the settings select
         for title, fields in tool.FORM:
             box = section(parent, title)
             if fields == "simulations":
@@ -375,6 +489,7 @@ class Form:
         row.columnconfigure(2, weight=1)
         name = ttk.Label(row, text=label, width=LABEL_WIDTH)
         name.grid(row=0, column=0, sticky="w")
+        row.name = name
         return row, name
 
     def _field(self, parent, path, label, kind, hint, tip=None):
@@ -388,7 +503,8 @@ class Form:
         elif kind == "variant":                              # one model variant, listed with its name
             var = tk.StringVar()
             widget = ttk.Combobox(row, values=list(VARIANT_NAMES.values()), state="readonly", width=FIELD_WIDTH)
-            widget.bind("<<ComboboxSelected>>", lambda _: var.set(widget.get().split()[0]))
+            letter = {name: v for v, name in VARIANT_NAMES.items()}
+            widget.bind("<<ComboboxSelected>>", lambda _: var.set(letter[widget.get()]))
             var.trace_add("write", lambda *_: widget.set(VARIANT_NAMES.get(var.get().strip(), var.get())))
         elif isinstance(kind, tuple):                        # ("choice", {value: meaning})
             var = tk.StringVar()
@@ -411,6 +527,7 @@ class Form:
         else:
             note = ttk.Label(row, text=hint, style="Hint.TLabel", wraplength=HINT_WRAP, justify="left")
             note.grid(row=0, column=2, sticky="ew")
+            row.note = note
             note.bind("<Configure>", lambda e: e.widget.configure(wraplength=max(120, e.width)))   # wrap to fit
         if hint != tip:                                     # more than the hint on screen: show it on hover
             Tooltip(name, tip)
@@ -428,7 +545,7 @@ class Form:
         path = (filedialog.askdirectory(initialdir=ROOT) if folder else
                 filedialog.askopenfilename(initialdir=ROOT / "data", filetypes=[("CSV", "*.csv"), ("All", "*")]))
         if path:
-            var.set(path)
+            var.set(portable(path))
 
     def _simulations(self, box):
         """The "simulations" part: a choice of source, and the rows each source uses (shown for that source only)."""
@@ -438,7 +555,7 @@ class Form:
         choices = ttk.Frame(top)
         choices.grid(row=0, column=1, columnspan=2, sticky="w")
         for i, s in enumerate(sources):
-            ttk.Radiobutton(choices, text=kit.SOURCES[s], value=s, variable=self.source,
+            ttk.Radiobutton(choices, text=SOURCE_NAMES.get(s, kit.SOURCES[s]), value=s, variable=self.source,
                             command=self._show_rows).grid(row=i // 2, column=i % 2, sticky="w", padx=(0, 16), pady=1)
         ttk.Separator(box).pack(fill="x", pady=(4, 4))
         self.rows_frame = ttk.Frame(box)
@@ -448,10 +565,11 @@ class Form:
                 tip = VARIANT_TIP if key == "variant" else None
                 self.sim_rows[key] = (self._field(self.rows_frame, f"simulations.{key}", label, kind, hint, tip),
                                       where)
+                self.sim_rows[key][0].texts = (label, hint)
                 if key == "variant":
                     self.sim_rows["curves"] = (self._curves_row(), where)
         if "vector" in sources:
-            frame, _ = self._row(self.rows_frame, "Parameter vector")
+            frame, _ = self._row(self.rows_frame, "Parameter values")
             grid = ttk.Frame(frame)                         # under the label, across the row: ten entries
             grid.grid(row=1, column=0, columnspan=3, sticky="w", padx=(12, 0), pady=(2, 0))
             for i, name in enumerate(kit.VECTOR):
@@ -469,14 +587,18 @@ class Form:
             self.vars["simulations.variant"].trace_add("write", lambda *_: self._enable_vector())
         if set(sources) & {"sampled", "runs", "file"}:
             row, _ = self._row(self.rows_frame, "Parameter ranges")
-            self.bounds_label = ttk.Label(row, text="default")
-            self.bounds_label.grid(row=0, column=1, sticky="w", padx=(0, 12))
-            ttk.Button(row, text="Change…", command=self._edit_bounds).grid(row=0, column=2, sticky="w")
+            ttk.Button(row, text="Change…", command=self._edit_bounds).grid(row=0, column=1, sticky="w", padx=(0, 12))
+            self.bounds_label = ttk.Label(row, text="", style="Hint.TLabel")
+            self.bounds_label.grid(row=0, column=2, sticky="w")
             self.sim_rows["bounds"] = (row, {"sampled", "runs", "file"})
         self._register("simulations.source", self.source, "text", "Simulations")
         for path in ("simulations.variant", "simulations.blocks", "simulations.first", "simulations.source"):
             if path in self.vars:
                 self.vars[path].trace_add("write", lambda *_: self._redraw_curves())
+        for path in ("simulations.variant", "simulations.Y", "simulations.blocks", "simulations.count",
+                     "simulations.runs", "simulations.seeds", "simulations.file", "simulations.source"):
+            if path in self.vars:
+                self.vars[path].trace_add("write", lambda *_: self._count())
         self._show_rows()
 
     # ---- the curves of the chosen variant: chance of death and of reproduction per step against energy
@@ -503,7 +625,7 @@ class Form:
         source = self.source.get()
         if source == "vector":
             vector = {k: self.vars[f"simulations.vector.{k}"].get() for k in kit.VECTOR}
-            return [kit.params_from_vector(variant, vector, 1, 0.0, 1, 1.0)], "the parameter vector below"
+            return [kit.params_from_vector(variant, vector, 1, 0.0, 1, 1.0)], "the parameter set below"
         block, first = 0, 0
         if source == "sampled":
             try:
@@ -513,9 +635,9 @@ class Form:
                 pass
             if first + CURVE_RUNS <= 10 * kit.BLOCK:        # (block 0 continues past its 1000 runs)
                 drawn = kit.draw_params(variant, 1.0, first + CURVE_RUNS, b=block, bounds=self.bounds)[first:]
-                return drawn, f"the first {CURVE_RUNS} runs to simulate (block {block}, from run {first})"
+                return drawn, f"the first {CURVE_RUNS} parameter sets to simulate (block {block}, from run {first})"
         drawn = kit.draw_params(variant, 1.0, CURVE_RUNS, bounds=self.bounds)
-        return drawn, f"{CURVE_RUNS} parameter vectors drawn from the ranges" + (
+        return drawn, f"{CURVE_RUNS} parameter sets drawn from the ranges" + (
             " (a file's runs keep their own)" if source == "file" else "")
 
     def _draw_curves(self):
@@ -533,31 +655,67 @@ class Form:
             return
         v = variants[0]
         _, death, reproduction = kit.VARIANTS[v]
-        ttk.Label(self.curves, text=f"{DEATH[death]};\n{REPRODUCTION[reproduction]}", style="Hint.TLabel",
-                  wraplength=230, justify="left").grid(row=0, column=0, sticky="nw", padx=(0, 10), pady=(0, 6))
+        ttk.Label(self.curves, text=f"{DEATH[death][:1].upper()}{DEATH[death][1:]}.\n\n"
+                                    f"{REPRODUCTION[reproduction][:1].upper()}{REPRODUCTION[reproduction][1:]}.",
+                  style="Hint.TLabel", wraplength=170, justify="left").grid(row=0, column=0, sticky="nw", padx=(0, 10),
+                                                                            pady=(0, 6))
         E = np.concatenate((np.linspace(E_LOW, 0.0, 41), np.linspace(1e-9, E_HIGH, 400)))   # a jump at E = 0
         try:
             params, what = self._curve_params(v)
             deaths = [death_probability(E, p) for p in params]
             births = [reproduction_probability(E, p) for p in params]
         except (ValueError, KeyError, TypeError, ArithmeticError):
-            ttk.Label(self.curves, text="Fill in the parameter vector below to see its curves.",
+            ttk.Label(self.curves, text="Fill in the parameter values below, or start from an example, to see the "
+                                        "curves.",
                       style="Hint.TLabel").grid(row=0, column=1, columnspan=2, sticky="w")
             return
-        curve_plot(self.curves, E, deaths, "chance of death", "#c8553d").grid(row=0, column=1, padx=(0, 8),
+        curve_plot(self.curves, E, deaths, "death probability, by energy", "#c8553d").grid(row=0, column=1, padx=(0, 8),
                                                                               pady=(0, 6))
-        curve_plot(self.curves, E, births, "chance of reproducing", "#2a7f62").grid(row=0, column=2, pady=(0, 6))
-        ttk.Label(self.curves, text=f"Chance per step against a cell's energy E, from {E_LOW:g} to {E_HIGH:g} "
-                                    f"(shaded: E ≤ 0, energy run out). Lines: {what}.",
+        curve_plot(self.curves, E, births, "reproduction probability, by energy", "#2a7f62").grid(row=0, column=2,
+                                                                                               pady=(0, 6))
+        ttk.Label(self.curves, text=f"Probability per time step against an organism's energy E (shaded: E ≤ 0, "
+                                    f"energy exhausted). Lines: {what}.",
                   style="Hint.TLabel", wraplength=700, justify="left").grid(row=1, column=0, columnspan=3, sticky="w")
+
+    def _count(self):
+        """How many simulations the settings select, without drawing them (a tool may run each more than once)."""
+        if not hasattr(self, "source"):
+            return
+        get = lambda key: self.vars[f"simulations.{key}"].get() if f"simulations.{key}" in self.vars else ""
+        source = self.source.get()
+        try:
+            if source == "file":
+                text = "the runs in the file (filtered by variant and Y)" if get("file") else "choose a file above"
+            elif source == "runs":
+                n = len([x for x in get("runs").split(";") if x.strip()])
+                text = f"{n:,} run{'s' * (n != 1)}"
+            else:
+                Ys = len(kit.numbers(to_settings("Y", get("Y")), float))
+                if source == "sampled":
+                    blocks, per = len(kit.numbers(get("blocks"))), int(get("count"))
+                    n = Ys * blocks * per
+                    text = (f"{n:,} simulations: {Ys} value{'s' * (Ys != 1)} of Y × {blocks} block"
+                            f"{'s' * (blocks != 1)} × {per:,} runs")
+                else:
+                    seeds = len(kit.numbers(get("seeds"))) or int(get("count"))
+                    n = Ys * seeds
+                    text = f"{n:,} simulations: {Ys} value{'s' * (Ys != 1)} of Y × {seeds:,} seeds"
+        except (ValueError, SystemExit):
+            text = "–  (a field below is not complete)"
+        self.selected.set(text)
 
     def _show_rows(self):
         """Show the rows of the chosen source only."""
         for row, _ in self.sim_rows.values():
             row.pack_forget()
-        for row, where in self.sim_rows.values():
+        for key, (row, where) in self.sim_rows.items():
             if self.source.get() in where:
                 row.pack(fill="x", pady=2)
+            if key in BY_SOURCE:                        # this source's label and hint, or the usual ones
+                label, hint = BY_SOURCE[key].get(self.source.get(), row.texts)
+                row.name.configure(text=label)
+                if hasattr(row, "note"):
+                    row.note.configure(text=hint)
 
     def _enable_vector(self):
         """Enable the vector entries the first variant uses (all if the variant is not valid)."""
@@ -575,7 +733,7 @@ class Form:
         except SystemExit:
             variant = "e"
         top = tk.Toplevel(self.rows_frame)
-        top.title(f"Parameter ranges, variant {variant}")
+        top.title(f"Parameter ranges: {VARIANT_NAMES[variant]}")
         ttk.Label(top, text="Low and high of each sampled parameter (equal values fix it). Every parameter is still "
                             "drawn in the same order, so those left alone keep the values they would have had.",
                   wraplength=560).grid(row=0, column=0, columnspan=4, padx=14, pady=(14, 8))
@@ -584,8 +742,8 @@ class Form:
         entries = {}
         for i, (name, low, high) in enumerate(kit.sampled_bounds(variant), 2):
             low, high = self.bounds.get(name, (low, high))
-            ttk.Label(top, text=f"{name} {'(%)' if name == 'phi' else ''}").grid(row=i, column=0, sticky="w",
-                                                                                padx=(14, 8))
+            ttk.Label(top, text=VECTOR_LABELS["phi_percent" if name == "phi" else name]).grid(row=i, column=0,
+                                                                                              sticky="w", padx=(14, 8))
             entries[name] = [tk.StringVar(value=repr(float(low))), tk.StringVar(value=repr(float(high)))]
             for j, var in enumerate(entries[name]):
                 ttk.Entry(top, textvariable=var, width=14).grid(row=i, column=j + 1, padx=4, pady=2)
@@ -614,7 +772,8 @@ class Form:
     def _bounds_text(self):
         """Show which ranges are changed."""
         if hasattr(self, "bounds_label"):
-            self.bounds_label.configure(text=f"changed: {', '.join(self.bounds)}" if self.bounds else "default")
+            self.bounds_label.configure(text=f"changed: {', '.join(self.bounds)}" if self.bounds else
+                                        "each parameter drawn from its default range")
         self._redraw_curves()
 
     def set(self, settings):
@@ -626,13 +785,14 @@ class Form:
             if self.kinds[path] == "bool":
                 var.set(bool(value))
             else:
-                var.set("" if value is None else str(value))
+                var.set("" if value is None else str(on_form(last_key(path), value)))
         self.bounds = dict(settings.get("simulations", {}).get("bounds") or {})
         self._bounds_text()
         if self.vector_entries:
             self._enable_vector()
         if self.sim_rows:
             self._show_rows()
+        self._count()
         if getattr(self, "curves", None) is not None:      # now, not after a pause: the form keeps its layout
             if self.curves_pending is not None:
                 self.curves.after_cancel(self.curves_pending)
@@ -646,7 +806,7 @@ class Form:
             node = out
             for part in parents:
                 node = node.setdefault(part, {})
-            node[last] = convert(self.kinds[path], var.get(), self.labels[path])
+            node[last] = convert(self.kinds[path], to_settings(last, var.get()), self.labels[path])
         if "simulations" in out:
             out["simulations"]["bounds"] = dict(self.bounds)
             out["simulations"]["vector"] = {k: v for k, v in out["simulations"].get("vector", {}).items() if v}
@@ -689,7 +849,7 @@ def analysis_gui(win, root=None, tool_name="reruns"):
     win.title(f"{tool.TITLE} — {tool.QUESTION}")
     win.geometry("1280x860")
     state = {"folder": None, "figures": []}          # the open results folder and its [(title, Figure)]
-    save_dir = tk.StringVar(value=str(ROOT / "results" / tool.NAME))
+    save_dir = tk.StringVar(value=save_folder(tool))
     status = tk.StringVar(value="Ready")
 
     look(win)
@@ -708,31 +868,35 @@ def analysis_gui(win, root=None, tool_name="reruns"):
     right.pack(side="right", fill="y", padx=(8, 0))        # first, so the form cannot squeeze it
     left.pack(side="left", fill="both", expand=True)
     right.pack_propagate(False)
-    files = ttk.Frame(left, padding=(4, 6, 4, 8))      # where settings come from: the paper's, a file, the defaults
+    files = ttk.Frame(left, padding=(4, 6, 4, 8))      # where settings come from: an example, a file, the defaults
     files.pack(fill="x")
     file_buttons = ttk.Frame(files)                    # packed first, so the list cannot squeeze them out
     file_buttons.pack(side="right")
-    ttk.Label(files, text="Paper's settings").pack(side="left")
+    ttk.Label(files, text="Settings", style="Section.TLabel").pack(side="left", padx=(4, 12))
     names = list(tool.PRESETS)
-    preset = ttk.Combobox(files, values=[tool.PRESETS[n]["label"] for n in names], state="readonly", width=20)
-    choose = "Choose one to load it…"
+    preset = ttk.Combobox(files, values=[tool.PRESETS[n].get("name", tool.PRESETS[n]["label"]) for n in names],
+                          state="readonly", width=44)
+    choose = "Start from an example…"
     preset.set(choose)
-    preset.pack(side="left", padx=(6, 10), fill="x", expand=True)
+    preset.pack(side="left", padx=(0, 10))
     form_outer, form_inner = scrolled(left)
     form_outer.pack(fill="both", expand=True)
     form = Form(form_inner, tool)
 
     def start_folder():
         """Where file dialogs open: the save folder if it exists."""
-        return save_dir.get() if os.path.isdir(save_dir.get()) else ROOT
+        here = Path(save_dir.get())
+        while not here.is_dir() and here.parent != here:             # the nearest folder that exists
+            here = here.parent
+        return str(here) if here.is_dir() else str(ROOT)
 
     def load_preset():
         """Show the chosen preset's settings."""
         if preset.current() < 0:
-            messagebox.showinfo("Paper's settings", "Choose one of the paper's analyses first.", parent=win)
+            messagebox.showinfo("Examples", "Choose an example first.", parent=win)
             return
         form.set(kit.preset_settings(tool, names[preset.current()]))
-        status.set(f"Loaded the paper's settings: {names[preset.current()]}")
+        status.set(f"Loaded the example: {preset.get()}. Change any setting, then Run.")
     preset.bind("<<ComboboxSelected>>", lambda _: load_preset())
 
     def load_json():
@@ -744,14 +908,14 @@ def analysis_gui(win, root=None, tool_name="reruns"):
                 preset.set(choose)
                 status.set(f"Loaded {path}")
             except (SystemExit, ValueError, KeyError) as e:
-                messagebox.showerror("Load JSON", str(e), parent=win)
+                messagebox.showerror("Open settings", str(e), parent=win)
 
     def save_json():
         """Save the form's settings to a file."""
         try:
             settings = form.get()
         except ValueError as e:
-            messagebox.showerror("Save JSON", str(e), parent=win)
+            messagebox.showerror("Save settings", str(e), parent=win)
             return
         path = filedialog.asksaveasfilename(parent=win, defaultextension=".json", filetypes=[("JSON", "*.json")],
                                             initialfile=f"{tool.NAME}_settings.json")
@@ -759,48 +923,89 @@ def analysis_gui(win, root=None, tool_name="reruns"):
             try:
                 kit.save_settings(tool, settings, path)
             except OSError as e:
-                messagebox.showerror("Save JSON", f"{path}: {e.strerror}", parent=win)
+                messagebox.showerror("Save settings", f"{path}: {e.strerror}", parent=win)
                 return
             status.set(f"Saved {path}")
 
     def defaults():
         form.set(kit.merged(tool.DEFAULTS, {}))
         preset.set(choose)
-    ttk.Button(file_buttons, text="Load JSON…", command=load_json).pack(side="left")
-    ttk.Button(file_buttons, text="Save JSON…", command=save_json).pack(side="left")
-    ttk.Button(file_buttons, text="Defaults", command=defaults).pack(side="left")
+    ttk.Button(file_buttons, text="Open…", command=load_json).pack(side="left")
+    ttk.Button(file_buttons, text="Save…", command=save_json).pack(side="left")
+    ttk.Button(file_buttons, text="Reset", command=defaults).pack(side="left")
+    preset_tip = Tooltip(preset, "Fill the form with a ready-made setup, then change anything you like")
+    preset.bind("<<ComboboxSelected>>", lambda _: setattr(preset_tip, "text", preset.get()), add="+")
 
-    box = section(right, "Save and run", expand=True)
+    box = section(right, "Run", expand=True)
+    buttons = ttk.Frame(box)                           # Run first: the one thing to press after changing settings
+    buttons.pack(fill="x", pady=(0, 8))
+    progress = ttk.Progressbar(box, mode="determinate", maximum=1)
+    progress.pack(fill="x")
+    wrapped(ttk.Label(box, textvariable=status, style="Status.TLabel")).pack(fill="x", pady=(4, 6))
+    if "simulations" in [fields for _, fields in tool.FORM]:
+        chosen = ttk.Frame(box)
+        chosen.pack(fill="x", pady=(0, 10))
+        ttk.Label(chosen, text="Selected:").pack(side="left")
+        wrapped(ttk.Label(chosen, textvariable=form.selected, justify="left"), 300).pack(side="left", fill="x",
+                                                                                         padx=(6, 0))
 
     def choose_folder():
-        """Choose the save folder in a dialog."""
-        path = filedialog.askdirectory(parent=win, initialdir=ROOT)
-        if path:
-            save_dir.set(path)
+        """Choose the save folder in a dialog; it is kept for every window and the next session."""
+        path = filedialog.askdirectory(parent=win, initialdir=start_folder(), mustexist=False,
+                                       title="Save runs in this folder")
+        if not path:
+            return
+        if not writable(path):
+            messagebox.showerror("Save in", f"{path} cannot be written. Choose another folder.", parent=win)
+            return
+        save_dir.set(path)
+        remember(path)
+        status.set(f"Runs will be saved in {nice_path(path)}")
+
+    def show_folder():
+        """Open the save folder in the system's file browser (made first if new)."""
+        try:
+            os.makedirs(save_dir.get(), exist_ok=True)
+        except OSError as e:
+            messagebox.showerror("Save in", f"{save_dir.get()}: {e.strerror}", parent=win)
+            return
+        opener = {"darwin": ["open"], "win32": ["explorer"]}.get(sys.platform, ["xdg-open"])
+        subprocess.Popen(opener + [save_dir.get()])
     folder_row = ttk.Frame(box)
     folder_row.pack(fill="x")
-    ttk.Label(folder_row, text="Save folder").pack(side="left")
+    ttk.Label(folder_row, text="Save in").pack(side="left")
     ttk.Button(folder_row, text="Choose…", command=choose_folder).pack(side="right")
-    wrapped(ttk.Label(box, textvariable=save_dir, justify="left")).pack(fill="x", pady=(2, 0))
-    ttk.Label(box, text="each run makes a new folder in it", style="Hint.TLabel").pack(anchor="w")
+    ttk.Button(folder_row, text="Show", command=show_folder).pack(side="right", padx=(0, 4))
+    where = tk.StringVar()                              # the save folder, from the top folder or home if inside them
+    save_dir.trace_add("write", lambda *_: where.set(nice_path(save_dir.get())))
+    where.set(nice_path(save_dir.get()))
+    folder_text = wrapped(ttk.Label(box, textvariable=where, justify="left", style="Hint.TLabel"))
+    folder_text.pack(fill="x", pady=(2, 0))
+    Tooltip(folder_text, "Each run makes a new folder here, with its settings, results and plots. A folder you "
+                         "choose is used by every window, and next time too.")
     workers_row = ttk.Frame(box)
-    workers_row.pack(fill="x", pady=(8, 0))
+    workers_row.pack(fill="x", pady=(8, 10))
     ttk.Label(workers_row, text="Worker processes").pack(side="left")
     workers = tk.StringVar(value=str(os.cpu_count()))
     ttk.Spinbox(workers_row, from_=1, to=os.cpu_count() or 1, textvariable=workers, width=5).pack(side="left", padx=8)
-    ttk.Label(box, text="The same run in a terminal, from the top folder").pack(anchor="w", pady=(10, 2))
-    command = text_area(box, height=4, wrap="word")
+    ttk.Label(workers_row, text="simulations at once", style="Hint.TLabel").pack(side="left")
+    ttk.Label(box, text="Output").pack(anchor="w", pady=(2, 2))
+    log_frame, log = scrolled_text(box, height=10, wrap="word", size=9)
+    log_frame.pack(fill="both", expand=True)
+    log.insert("end", "Messages from the run show here.\n")
+    terminal = ttk.Frame(box)                           # the same run as a terminal command, folded away
+    shown_var = tk.BooleanVar(value=False)
+    toggle = ttk.Checkbutton(box, text="Show the terminal command", variable=shown_var, style="Toolbutton",
+                             command=lambda: terminal.pack(fill="x", pady=(4, 0)) if shown_var.get()
+                             else terminal.pack_forget())
+    toggle.pack(anchor="w", pady=(8, 0))
+    ttk.Label(terminal, text="The same run in a terminal, from the code_release folder:",
+              style="Hint.TLabel").pack(anchor="w", pady=(0, 2))
+    command = text_area(terminal, height=3, wrap="word", size=9)
     command.pack(fill="x")
     show_text(command, f"python tools/{tool.NAME}.py run SETTINGS.json --out FOLDER\n", (),
               "(shown in full when you press Run)", ("muted",))
     command.tag_configure("muted", foreground=MUTED)
-    buttons = ttk.Frame(box)
-    buttons.pack(fill="x", pady=(10, 8))
-    progress = ttk.Progressbar(box, mode="determinate", maximum=1)
-    progress.pack(fill="x")
-    wrapped(ttk.Label(box, textvariable=status, style="Status.TLabel")).pack(fill="x", pady=(4, 4))
-    log_frame, log = scrolled_text(box, height=12, wrap="word")
-    log_frame.pack(fill="both", expand=True)
 
     def on_progress(text):
         """A 'k/n what' progress line: the progress bar and status."""
@@ -813,6 +1018,7 @@ def analysis_gui(win, root=None, tool_name="reruns"):
     def on_done(code):
         """The command ended: after a run, show its results."""
         pause_btn.configure(text="Pause")
+        running(False)
         if code == 0 and state["folder"]:
             status.set(f"Done: {state['folder']}")
             open_results(state["folder"])
@@ -841,14 +1047,16 @@ def analysis_gui(win, root=None, tool_name="reruns"):
             os.makedirs(folder, exist_ok=True)
             kit.save_settings(tool, settings, path)
         except OSError as e:
-            messagebox.showerror("Run", f"Cannot write the results folder {folder}: {e.strerror}", parent=win)
+            messagebox.showerror("Run", f"Cannot write the results folder {folder}: {e.strerror}.\n\nPress "
+                                        f"Choose… beside Save in to pick a folder you can write to.", parent=win)
             return
         argv = [sys.executable, f"tools/{tool.NAME}.py", "run", path, "--out", folder, "--workers", str(n)]
         show_text(command, shown(argv))
         state["folder"] = folder
         progress.configure(value=0)
         status.set("Running")
-        runner.run(argv)
+        if runner.run(argv):
+            running(True)
 
     def pause():
         """Pause or resume the run."""
@@ -864,11 +1072,28 @@ def analysis_gui(win, root=None, tool_name="reruns"):
         if root is not None:
             root.deiconify()
         win.destroy()
-    ttk.Button(buttons, text="Run", command=run, default="active").pack(side="left")
-    pause_btn = ttk.Button(buttons, text="Pause", command=pause, state="disabled" if os.name == "nt" else "normal")
+    run_btn = ttk.Button(buttons, text="▶  Run", command=run, default="active", width=10)
+    run_btn.pack(side="left")
+    pause_btn = ttk.Button(buttons, text="Pause", command=pause)
     pause_btn.pack(side="left", padx=4)
-    ttk.Button(buttons, text="Stop", command=runner.stop).pack(side="left")
+    stop_btn = ttk.Button(buttons, text="Stop", command=runner.stop)
+    stop_btn.pack(side="left")
     ttk.Button(buttons, text="← Back", command=back).pack(side="right")
+
+    def running(on):
+        """Run while idle; Pause (not on Windows) and Stop while a command runs."""
+        run_btn.configure(state="disabled" if on else "normal")
+        pause_btn.configure(state="normal" if on and os.name != "nt" else "disabled")
+        stop_btn.configure(state="normal" if on else "disabled")
+    running(False)
+    Tooltip(run_btn, f"Save the settings in a new folder and run them ({'⌘' if MAC else 'Ctrl+'}Return)")
+
+    # keyboard: run, stop, open and save settings
+    mod = "Command" if MAC else "Control"
+    win.bind(f"<{mod}-Return>", lambda e: run())
+    win.bind(f"<{mod}-period>", lambda e: runner.stop())
+    win.bind(f"<{mod}-o>", lambda e: load_json())
+    win.bind(f"<{mod}-s>", lambda e: save_json())
     win.bind("<Destroy>", lambda e: runner.stop() if e.widget is win else None, add="+")
 
     # ---- Results: summary on the left, plots on the right
@@ -900,9 +1125,9 @@ def analysis_gui(win, root=None, tool_name="reruns"):
     panes.pack(fill="both", expand=True, padx=4, pady=(0, 4))
     summary_frame, summary = scrolled_text(panes, size=9, wrap="none", width=104)   # the widest summary table
     summary.tag_configure("heading", font=(MONO, 9, "bold"), wrap="word")                # tables do not wrap
-    summary.tag_configure("muted", foreground=MUTED)
-    show_text(summary, "Results show here after a run, or open a results folder with Open Results Folder…",
-              ("muted",))
+    summary.tag_configure("muted", foreground=MUTED, wrap="word")                         # notes wrap; tables do not
+    show_text(summary, "Results show here when a run ends.\n\nTo look at an earlier run, press Open Results Folder… "
+                       "and choose its folder (inside the save folder on the Setup tab).", ("muted",))
     plot_side = ttk.Frame(panes, padding=(8, 0, 0, 0))
     panes.add(summary_frame, weight=1)
     panes.add(plot_side, weight=1)
@@ -945,18 +1170,23 @@ def analysis_gui(win, root=None, tool_name="reruns"):
             messagebox.showerror("Results", f"{folder}: not a results folder of this tool ({e})", parent=win)
             return
         state["folder"] = folder
-        folder_label.configure(text=folder)
-        parts = []
+        folder_label.configure(text=nice_path(folder))
+        parts, aside = [], False
         for i, line in enumerate(text.splitlines(keepends=True)):     # a paragraph's first line is its heading
             first = i == 0 or not parts[-2].strip()
-            parts += [line, ("heading",) if first and line.strip() else ()]
+            if first:                                                  # comparisons with the recorded data: muted
+                aside = line.lstrip().startswith(("Recorded", "Changed ranges"))
+            parts += [line, ("muted",) if aside else ("heading",) if first and line.strip() else ()]
         try:
             with open(os.path.join(folder, "settings.json")) as f:
-                settings = json.dumps(json.load(f), indent=1)
-            parts += ["\n\nSettings (settings.json)\n", ("heading",), settings, ("muted",)]
+                settings = "\n".join(flat(json.load(f)))
+            parts += ["\n\nSettings of this run (settings.json; blank ones left out)\n", ("heading",), settings,
+                      ("muted",)]
         except OSError:
             pass
         show_text(summary, *parts)
+        summary.xview_moveto(0)                                         # from the start of the lines and the top
+        summary.yview_moveto(0)
         chooser.configure(values=[title for title, _ in state["figures"]])
         if state["figures"]:
             chooser.current(0)

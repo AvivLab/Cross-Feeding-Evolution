@@ -94,7 +94,7 @@ The launcher lists seven analyses, each with the question it answers:
 | Restarts and continued runs | When during a run is its outcome decided, and does cross-feeding last when runs go on? |
 | Event order | Does reproducing before dying, instead of dying before reproducing, change which runs cross-feed? |
 | Population size and scale | Do hit rates and population sizes change with the starting population or the scale of the chemostat? |
-| Population over time | How large do populations get over a run, and how many dead cells would accumulate? |
+| Population over time | How large do populations get over a run, and how many dead organisms would accumulate? |
 | Trait dynamics | How is the trait A distributed within populations, and how does that distribution change over a run? |
 
 Each opens in its own window:
@@ -103,13 +103,17 @@ Each opens in its own window:
   <img src="docs/hit_rates_setup.png" alt="The Hit rates window, Setup tab" width="900" />
 </p>
 
-1. **Choose the settings.** Pick one of the paper's analyses from **Paper's settings**, or set your own. Beside each
-   setting is what it does; the model variant's curves (its chance of dying and of reproducing per step, against a
-   cell's energy) are drawn under it, for the parameter vectors the runs will use. A run takes one model variant.
-   **Save JSON…** and **Load JSON…** keep settings in a file.
-2. **Run.** **Run** saves the settings in a new folder inside the save folder and runs the analysis there, with a
-   progress bar; **Pause**, **Stop** and **← Back** are beside it. The window shows the same command for a
-   terminal, which writes the same files.
+1. **Choose the settings.** Set the model variant, Y, the parameters and the scoring as you like, or fill the form
+   from **Start from an example…** and change it from there. Beside each setting is what it does; the model
+   variant's curves (its chance of dying and of reproducing per step, against a cell's energy) are drawn under it,
+   for the parameter sets the runs will use, and redrawn as you change them. A run takes one model variant.
+   **Save…** and **Open…** keep settings in a file; **Reset** brings back the defaults.
+2. **Run.** The **Run** panel says how many simulations the settings select. **Run** (⌘Return or Ctrl+Return)
+   saves the settings in a new folder inside the save folder (`results/` here unless you **Choose…** another,
+   which is remembered; see [app/README.md](app/README.md#where-runs-are-saved)) and runs the analysis there, with a
+   progress bar;
+   **Pause** and **Stop** work while it runs. **Show the terminal command** gives the same run as a command line,
+   which writes the same files.
 3. **Read the results.** The **Results** tab shows the summary (with a comparison against the recorded data when
    the settings are the paper's) and the plots, which **Save Plots as PNG** writes as files. **Open Results
    Folder…** opens any earlier run.
@@ -152,7 +156,7 @@ To repeat the paper's full sets of simulations exactly as they were run (most of
 | Extended Data Fig. 5; population sizes at scale k | `tools/population_size.py`; `simulation/experiments.py size`, `scale`, `main --N0 1000` | `figures/size_test.py`; sizes: `figures/scale_sizes.py` (simulates) |
 | Extended Data Fig. 6 | `tools/trait_dynamics.py` | `figures/ed_fig7.py` (simulates) |
 | Extended Data Table 3 | `tools/event_order.py`; `simulation/experiments.py order` | `figures/tables.py` |
-| Dead cells that would accumulate over a run | `tools/population_time.py`; `simulation/dead_cells.py` | |
+| Dead organisms that would accumulate over a run | `tools/population_time.py`; `simulation/dead_cells.py` | |
 
 The `tools/` scripts are the general ones: every setting can be changed, and with the paper's settings their
 summary compares the results with `data/`. The `simulation/` commands repeat exactly the sets of simulations the

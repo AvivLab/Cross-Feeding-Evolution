@@ -38,20 +38,25 @@ FORM = [("Simulations", "simulations"),
         ("Scoring", "scoring")]
 Y_LOW, Y_MID = repr(10 ** -0.5), repr(10 ** 0.5)          # the paper's Y = 0.316 and 3.16, as typed in the presets
 PRESETS = {
-    "ed_fig5ab_small": {"label": "Extended Data Fig. 5a, b: null model, N0 = 30 to 1000, 2000 runs each",
+    "ed_fig5ab_small": {"name": "Null model, starting population 30 to 1000 (2000 runs each)",
+                       "label": "Extended Data Fig. 5a, b: null model, N0 = 30 to 1000, 2000 runs each",
                         "settings": {"simulations": {"variant": "a", "Y": "1.0", "first": 0, "count": 2000},
                                      "size": {"mode": "start", "values": "30, 100, 300, 1000"}}},
-    "ed_fig5ab_large": {"label": "Extended Data Fig. 5a, b: null model, N0 = 3000 to 100,000, 1000 runs each (hours)",
+    "ed_fig5ab_large": {"name": "Null model, starting population 3000 to 100,000 (1000 runs each, hours)",
+                       "label": "Extended Data Fig. 5a, b: null model, N0 = 3000 to 100,000, 1000 runs each (hours)",
                         "settings": {"simulations": {"variant": "a", "Y": "1.0", "first": 0, "count": 1000},
                                      "size": {"mode": "start", "values": "3000, 10000, 30000, 100000"}}},
-    "ed_fig5c_Y0.316": {"label": "Extended Data Fig. 5c: energy-graded model, Y = 0.316, k = 10 and 100, block 0 "
+    "ed_fig5c_Y0.316": {"name": "Energy-graded model at Y = 0.316, scale k = 10 and 100 (hours at k = 100)",
+                       "label": "Extended Data Fig. 5c: energy-graded model, Y = 0.316, k = 10 and 100, block 0 "
                                  "(hours at k = 100)",
                         "settings": {"simulations": {"variant": "e", "Y": Y_LOW, "count": 1000},
                                      "size": {"mode": "scale", "values": "10, 100"}}},
-    "ed_fig5c_Y3.16_Y10": {"label": "Extended Data Fig. 5c: energy-graded model, Y = 3.16 and 10, k = 10, block 0",
+    "ed_fig5c_Y3.16_Y10": {"name": "Energy-graded model at Y = 3.16 and 10, scale k = 10",
+                          "label": "Extended Data Fig. 5c: energy-graded model, Y = 3.16 and 10, k = 10, block 0",
                            "settings": {"simulations": {"variant": "e", "Y": f"{Y_MID}, 10.0", "count": 1000},
                                         "size": {"mode": "scale", "values": "10"}}},
-    "scale_sizes": {"label": "Extended Data Fig. 5c legend, sizes at scale k: energy-graded model, Y = 0.316, 3.16, "
+    "scale_sizes": {"name": "Population sizes at scale k = 1, 10 and 100, three values of Y, no scoring (about 30 min)",
+                   "label": "Extended Data Fig. 5c legend, sizes at scale k: energy-graded model, Y = 0.316, 3.16, "
                              "10, k = 1, 10, 100, first 200 runs, no scoring (about half an hour)",
                     "settings": {"simulations": {"variant": "e", "Y": f"{Y_LOW}, {Y_MID}, 10.0", "count": 200},
                                  "size": {"mode": "scale", "values": "1, 10, 100", "score": False}}},

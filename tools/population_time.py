@@ -21,20 +21,24 @@ from model import simulate
 
 NAME = "population_time"
 TITLE = "Population over time"
-QUESTION = "How large do populations get over a run, and how many dead cells would accumulate?"
+QUESTION = "How large do populations get over a run, and how many dead organisms would accumulate?"
 DEFAULTS = {"simulations": dict(kit.SIMULATIONS, variant="e", Y="1.0, 10.0", count=1000),
             "dead_cells": {"window": 500}, "plot": {"examples": 50}}
 SOURCES = list(kit.SOURCES)
 FORM = [("Simulations", "simulations"),
-        ("Dead cells and plots", [("dead_cells.window", "Last steps averaged", "int", "the dead/living ratio window"),
-                                  ("plot.examples", "Runs drawn individually", "int", "the first runs, not selected")])]
+        ("Dead organisms and plots", [
+            ("dead_cells.window", "Last steps averaged", "int", "the dead/living ratio window"),
+            ("plot.examples", "Runs drawn individually", "int", "the first runs, not selected")])]
 PRESETS = {
-    "ed_fig4_graded": {"label": "Extended Data Fig. 4: energy-graded model at Y = 0.0001, 1 and 10, block 0 "
+    "ed_fig4_graded": {"name": "Energy-graded model at Y = 0.0001, 1 and 10, one block (3000 runs, a few minutes)",
+                      "label": "Extended Data Fig. 4: energy-graded model at Y = 0.0001, 1 and 10, block 0 "
                                 "(3000 runs, a few minutes)",
                        "settings": {"simulations": {"variant": "e", "Y": "0.0001, 1.0, 10.0", "N0": 100}}},
-    "ed_fig4_null": {"label": "Extended Data Fig. 4: null model started with 1000, block 0 (1000 runs)",
+    "ed_fig4_null": {"name": "Null model started with 1000 organisms, one block (1000 runs)",
+                    "label": "Extended Data Fig. 4: null model started with 1000, block 0 (1000 runs)",
                      "settings": {"simulations": {"variant": "a", "Y": "1.0", "N0": 1000}}},
-    "dead_cells": {"label": "Dead cells: energy-graded model at Y = 1 and 10, block 0 (2000 runs)",
+    "dead_cells": {"name": "Dead organisms: energy-graded model at Y = 1 and 10, one block (2000 runs)",
+                  "label": "Dead organisms: energy-graded model at Y = 1 and 10, block 0 (2000 runs)",
                    "settings": {"simulations": {"variant": "e", "Y": "1.0, 10.0", "N0": 100}}},
 }
 
@@ -76,8 +80,8 @@ def run(settings, out, workers):
 def summary(folder):
     """summary.txt: by condition, final and mean sizes of the runs that survived, and their dead/living ratios."""
     rows = kit.read_csv(os.path.join(folder, "runs.csv"))
-    lines = ["Population size over runs that did not die out; dead/living = mean dead over mean living cells in the "
-             "window", f"{'condition':<34}{'runs':>6}{'alive':>7}{'median final':>14}{'mean N':>9}"
+    lines = ["Population size over runs that did not die out; dead/living = mean dead over mean living organisms in "
+             "the window", f"{'condition':<34}{'runs':>6}{'alive':>7}{'median final':>14}{'mean N':>9}"
              f"{'dead/living median':>20}{'< 0.1':>8}{'> 1':>7}"]
     for name, group in kit.groups(rows).items():
         alive = [r for r in group if kit.true(r["survived"])]
@@ -120,11 +124,11 @@ def plots(folder):
             ax2.hist(np.log10(np.maximum(ratio, 1e-6)), bins=40, histtype="step", linewidth=2,
                      color=kit.COLORS[i % len(kit.COLORS)], label=name)
     ax2.axvline(-1, color=kit.MUTED, linewidth=1, linestyle=":")
-    ax2.set_xlabel("log10 of dead / living cells (window mean)")
+    ax2.set_xlabel("log10 of dead / living organisms (window mean)")
     ax2.set_ylabel("Runs")
     ax2.legend(frameon=False, fontsize=7)
-    ax2.set_title("Dead cells relative to living cells", fontsize=10, loc="left")
-    return [("Population size over time", fig), ("Dead cells", fig2)]
+    ax2.set_title("Dead organisms relative to living organisms", fontsize=10, loc="left")
+    return [("Population size over time", fig), ("Dead organisms", fig2)]
 
 
 if __name__ == "__main__":

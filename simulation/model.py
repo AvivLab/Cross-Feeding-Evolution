@@ -22,15 +22,17 @@ from dataclasses import dataclass, field
 import numpy as np
 
 # Figure 2: each model variant is a death rule combined with a reproduction rule.
+# Changed 2026-12-14: variant names in sentence case, 'energy-graded'/'graded' for 'differential', as in the
+#   paper.
 VARIANTS = {  # panel: (name, death rule, reproduction rule)
     "a": ("Null model", "none", "constant"),
-    "b": ("Differential Reproduction", "none", "graded"),
-    "c": ("Threshold Reproduction", "none", "threshold"),
-    "d": ("Differential Death", "graded", "constant"),
+    "b": ("Energy-graded reproduction", "none", "graded"),
+    "c": ("Threshold reproduction", "none", "threshold"),
+    "d": ("Energy-graded death", "graded", "constant"),
     "e": ("Energy-graded model", "graded", "graded"),
-    "f": ("Diff. Death + Thr. Repro.", "graded", "threshold"),
-    "g": ("Threshold Death", "threshold", "constant"),
-    "h": ("Thr. Death + Diff. Repro.", "threshold", "graded"),
+    "f": ("Graded death + thr. repro.", "graded", "threshold"),
+    "g": ("Threshold death", "threshold", "constant"),
+    "h": ("Thr. death + graded repro.", "threshold", "graded"),
     "i": ("Hard-threshold model", "threshold", "threshold"),
 }
 

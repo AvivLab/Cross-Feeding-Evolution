@@ -11,7 +11,7 @@ scripts: they edit the same settings files and run the same commands.
 | `restarts.py` | When is a run's outcome decided, and does cross-feeding last? | Fig. 4 |
 | `event_order.py` | Does reproducing before dying change the outcome? | Extended Data Table 3 |
 | `population_size.py` | Do hit rates and sizes change with N0, or with inflow, N0 and threshold scaled by k? | Extended Data Fig. 5; the sizes at scale k in its legend |
-| `population_time.py` | How large do populations get over a run, and how many dead cells would there be? | Extended Data Fig. 4; dead cells |
+| `population_time.py` | How large do populations get over a run, and how many dead organisms would there be? | Extended Data Fig. 4; dead organisms |
 | `trait_dynamics.py` | How is A distributed within populations, and how does that change over a run? | Extended Data Figs. 3 and 6 |
 | `toolkit.py` | Shared parts: settings files, which simulations to run, running them, results and recorded data, plots, the command line | |
 

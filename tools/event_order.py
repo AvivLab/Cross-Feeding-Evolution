@@ -35,10 +35,12 @@ FORM = [("Simulations", "simulations"),
                   ("arms.seed_shift", "Seed shift for new seeds", "int", "added to every seed")]),
         ("Scoring", "scoring")]
 PRESETS = {
-    "table3_Y10": {"label": "Extended Data Table 3, Y = 10: runs 1000-1499 of block 0, three arms (1500 runs)",
+    "table3_Y10": {"name": "Energy-graded model at Y = 10: 500 runs in three event orders (1500 runs)",
+                  "label": "Extended Data Table 3, Y = 10: runs 1000-1499 of block 0, three arms (1500 runs)",
                    "settings": {"simulations": {"variant": "e", "Y": "10.0", "blocks": "0", "first": 1000,
                                                 "count": 500}}},
-    "table3_Y1": {"label": "Extended Data Table 3, Y = 1 (1500 runs)",
+    "table3_Y1": {"name": "Energy-graded model at Y = 1: 500 runs in three event orders (1500 runs)",
+                 "label": "Extended Data Table 3, Y = 1 (1500 runs)",
                   "settings": {"simulations": {"variant": "e", "Y": "1.0", "blocks": "0", "first": 1000,
                                                "count": 500}}},
 }

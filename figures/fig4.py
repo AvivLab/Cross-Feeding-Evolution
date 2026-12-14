@@ -2,21 +2,29 @@
 continued to 10,000 steps). One parameter vector per condition; runs differ only in their seed.
 
     python figures/fig4.py      # reads path_fresh.csv, path_restarts.csv and path_continued.csv; writes fig4.pdf
+                                # and fig4_dispersion.txt (the between-run test quoted in Results)
 
 a  The restart test, drawn on a made-up example run.
 b  For each restarted run, the share of its 100 restarts that cross-feed at step 1000, by restart step.
 c  Each run's share at restart steps 0, 10, 50 and 200, against the range 100 restarts give if all runs had the same odds.
 d  Runs continued to 10,000 steps: the share still cross-feeding at each length; state at 1000 against 10,000.
+
+fig4_dispersion.txt: at each restart step, the dispersion index D and its chi-squared P value (Methods, Between-run
+spread), computed while every run of the condition is still restarted.
 """
 # AI-WRITTEN (Claude Code, 2026-12), condensed from scripts/plot_path_dependence_options.py (option K).
+# Changed 2026-12-14: writes fig4_dispersion.txt, the dispersion-index test quoted in Results (was computed by no
+#   script here); panel c title: null model's runs alike to step 200; panel d axis without commas in four-digit
+#   numbers.
 # Changed 2026-12-13: panel c is a beeswarm of the runs at steps 0, 10, 50 and 200 against the range chance gives
 #   (was the dispersion index by restart step; the test itself is reported in the text), as in the paper script.
 import os
 from collections import defaultdict
 
-from common import OUT, read, wilson
+from common import OUT, read, tee, wilson
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.stats import chi2
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
 
@@ -266,8 +274,8 @@ def swarm_panel(fig, data):
     """Panel c: each run's share at a few restart steps, against the 95% range 100 restarts give if every run had the
     condition's mean share. A step where a hit is no longer restarted is marked '-'."""
     label(fig, 0.012, 0.505, "c")
-    fig.text(0.04, 0.505, "Runs start alike and end far apart at $Y = 3.16$\nand 10; slowly at 0.316; never in the "
-             "null model", fontsize=FS + 0.5, fontweight="bold", va="top")
+    fig.text(0.04, 0.505, "Runs start alike and end far apart at $Y = 3.16$\nand 10; slowly at 0.316; null alike to "
+             "step 200", fontsize=FS + 0.5, fontweight="bold", va="top")
     fig.text(0.04, 0.455, "Each dot a run, restarted from steps 0, 10, 50 and 200;\nyellow, the range if every run "
              "had the same odds", fontsize=FS, va="top", color="#333333")
     ax = fig.add_axes([0.085, 0.11, 0.33, 0.25])
@@ -327,7 +335,7 @@ def persistence_panel(fig, data):
         if new.any():
             ax.plot(xs + off, 100 * new / len(others), ls=(0, (2, 1.5)), marker="x", ms=2.8, color=c, lw=0.8)
     ax.set_xticks(xs)
-    ax.set_xticklabels([f"{v:,}" for v in LENGTHS])
+    ax.set_xticklabels([f"{v:,}" if v >= 10000 else str(v) for v in LENGTHS])   # commas only from five digits
     ax.set_xlim(-0.4, len(LENGTHS) - 0.6)
     ax.set_ylim(-4, 104)
     ax.set_ylabel("Cross-feeding at this\nrun length (%, 95% CI)")
@@ -358,6 +366,25 @@ def transition_table(fig, data):
                      fontweight="bold" if states in ((1, 0), (0, 1)) and m else "normal")
 
 
+def dispersion_tests(data):
+    """Print, per condition and restart step, D = var(p_i) / [pbar (1 - pbar) / 100] over the runs' commitment
+    probabilities p_i (each from its last saved state at or before the step) and P = chi2.sf((m - 1) D, m - 1).
+    Stops at the first step at which a run is no longer restarted; D is undefined if pbar is 0 or 1."""
+    print("Between-run spread of commitment probabilities (Methods, Between-run spread; P values quoted in Results)")
+    for d in data:
+        print(f"\n{d['name'].replace('$', '')} ({len(d['runs'])} runs)\nstep        D           P")
+        for s in sorted({s for run in d["runs"] for s in run[2]}):
+            p = np.array([value_at(run, s) for run in d["runs"]])
+            if np.isnan(p).any():
+                break
+            m, pbar = len(p), p.mean()
+            if pbar in (0, 1):
+                print(f"{int(s):>4}        -           -")
+                continue
+            D = p.var(ddof=1) / (pbar * (1 - pbar) / RESTARTS)
+            print(f"{int(s):>4}  {D:9.3f}  {chi2.sf((m - 1) * D, m - 1):10.2g}")
+
+
 def main():
     setup()
     data = load()
@@ -367,6 +394,8 @@ def main():
     swarm_panel(fig, data)
     persistence_panel(fig, data)
     fig.savefig(os.path.join(OUT, "fig4.pdf"))
+    tee("fig4_dispersion.txt")
+    dispersion_tests(data)
 
 
 if __name__ == "__main__":

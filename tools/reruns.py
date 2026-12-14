@@ -44,21 +44,28 @@ FORM = [("Points", "simulations"),
         ("Scoring", "scoring")]
 PAPER_HITS = dict(source="file", file="data/rerun_success.csv", where="set=revision")
 PRESETS = {
-    "fig3c_Y1_first100": {"label": "Fig. 3c, energy-graded model at Y = 1: the first 100 of the paper's 10,227 hits, "
+    "fig3c_Y1_first100": {"name": "Re-run 100 recorded hits, energy-graded model at Y = 1 (2000 runs, a few minutes)",
+                         "label": "Fig. 3c, energy-graded model at Y = 1: the first 100 of the paper's 10,227 hits, "
                                    "20 re-runs each (2000 runs, a few minutes)",
                           "settings": {"simulations": dict(PAPER_HITS, variant="e", Y="1.0"),
                                        "reruns": {"max_points": 100}}},
-    "fig3c_block0_Y10": {"label": "Fig. 3c, energy-graded model at Y = 10: the 297 hits of block 0 (5940 runs)",
+    "fig3c_block0_Y10": {"name": "Re-run the 297 hits of block 0, energy-graded model at Y = 10 (5940 runs)",
+                        "label": "Fig. 3c, energy-graded model at Y = 10: the 297 hits of block 0 (5940 runs)",
                          "settings": {"simulations": dict(source="file", file="data/block0_hits.csv", where="",
                                                           variant="e", Y="10.0"), "reruns": {"max_points": 0}}},
-    "fig3c_null": {"label": "Fig. 3c null baseline: all 3000 hits of the N0 = 1000 null model (60,000 runs, hours)",
+    "fig3c_null": {"name": "Re-run all 3000 recorded hits of the null model started with 1000 organisms (60,000 runs, "
+                           "hours)",
+                  "label": "Fig. 3c null baseline: all 3000 hits of the N0 = 1000 null model (60,000 runs, hours)",
                    "settings": {"simulations": dict(source="file", file="data/rerun_success.csv",
                                                     where="set=revision_null_N0_1000", variant="a", Y="1.0", N0=1000),
                                 "reruns": {"max_points": 0}}},
-    "fig3c_graded": {"label": "Fig. 3c and Extended Data Fig. 2 in full: all 36,303 energy-graded hits at 11 Y "
+    "fig3c_graded": {"name": "Re-run all 36,303 recorded energy-graded hits at 11 values of Y (726,060 runs; "
+                             "cluster-sized)",
+                    "label": "Fig. 3c and Extended Data Fig. 2 in full: all 36,303 energy-graded hits at 11 Y "
                               "(726,060 runs; a cluster job)",
                      "settings": {"simulations": dict(PAPER_HITS, variant="e", Y="grid"), "reruns": {"max_points": 0}}},
-    "sampled_block0": {"label": "Any variant and Y: run a block of the design, then re-run its hits (example: "
+    "sampled_block0": {"name": "Simulate a block, then re-run its hits (hard-threshold model at Y = 0.1)",
+                      "label": "Any variant and Y: run a block of the design, then re-run its hits (example: "
                                 "hard-threshold model at Y = 0.1)",
                        "settings": {"simulations": {"source": "sampled", "variant": "i", "Y": "0.1", "blocks": "0"},
                                     "reruns": {"max_points": 0}}},
