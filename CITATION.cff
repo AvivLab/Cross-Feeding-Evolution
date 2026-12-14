@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code or its data, please cite it as below."
+title: "Cross-Feeding Evolution: code and data for No Built-In Winners: Cross-Feeding from a Neutral Trade-Off"
+type: software
+authors:
+  - family-names: Rosean
+    given-names: Samuel Noah
+    affiliation: "Department of Systems and Computational Biology, Albert Einstein College of Medicine"
+  - family-names: Bergman
+    given-names: Aviv
+    affiliation: "Department of Systems and Computational Biology, Albert Einstein College of Medicine; Santa Fe Institute"
+version: 2.0.0
+date-released: 2026-12-14
+repository-code: "https://github.com/AvivLab/Cross-Feeding-Evolution"
+keywords:
+  - cross-feeding
+  - division of labour
+  - chemostat
+  - agent-based model
+  - evolution

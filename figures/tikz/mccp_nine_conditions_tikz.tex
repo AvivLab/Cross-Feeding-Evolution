@@ -1,0 +1,92 @@
+% Fig. 2 (revision): every death x reproduction configuration in the campaign, as a 3 x 3 grid.
+% Rows: death rule (none / Eq. 2 / threshold at E <= 0).
+% Columns: reproduction rule (constant / Eq. 3 / threshold at E >= omega).
+% Example values as in the two-panel version: lambda = 2, epsilon = 5, omega = 2.5, phi = 0.2.
+% Job-file letters (HPC/campaign, CAMPAIGN_STRATEGY.md): a d g / c e i / f h b in reading order.
+% Build: scripts/build_mccp_nine_conditions_figure.sh -> figures/Used/mccp_nine_conditions.pdf
+\begin{tikzpicture}[font=\small, >=Stealth]
+
+\def\mccpphi{0.2}        % outflow probability
+\def\mccpflowdup{0.25}   % flow-balanced constant reproduction (Neutral)
+\def\mccpconstdup{0.3}   % sampled constant reproduction (death-only controls)
+\def\mccpomega{2.5}
+
+\pgfplotsset{
+  mccp nine/.style={
+    width=0.355\textwidth, height=3.05cm,
+    xmin=-1, xmax=5, ymin=0, ymax=1.12,
+    ytick={0,0.5,1}, xtick={0,1,2,3,4,5},
+    tick label style={font=\scriptsize},
+    xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
+    grid=major, grid style={gray!20},
+    clip=false,
+    title style={font=\scriptsize, align=left, anchor=south west, at={(0,1)}, inner xsep=0pt, yshift=-1pt},
+  },
+  mccp death/.style={orange!85!black, thick, const plot, mark=none},
+  mccp death curve/.style={orange!85!black, thick, domain=0:5, samples=120, forget plot},
+  mccp dup/.style={blue!70!black, thick, const plot, mark=none},
+  mccp dup curve/.style={blue!70!black, thick, domain=0:5, samples=120, forget plot},
+  mccp outflow/.style={gray!55!black, thick, dashed, mark=none},
+}
+
+% One macro per rule, so every panel draws the same curve for the same rule.
+\newcommand{\mccpdeathnone}{\addplot[mccp death] coordinates {(-1,0) (5,0)};}
+\newcommand{\mccpdeathsoft}{\addplot[mccp death] coordinates {(-1,1) (0,1)};
+  \addplot[mccp death curve] {exp(-2*x)};}
+\newcommand{\mccpdeathbinary}{\addplot[mccp death] coordinates {(-1,1) (0,0) (5,0)};}
+\newcommand{\mccpdupflow}{\addplot[mccp dup] coordinates {(-1,\mccpflowdup) (5,\mccpflowdup)};}
+\newcommand{\mccpdupconst}{\addplot[mccp dup] coordinates {(-1,\mccpconstdup) (5,\mccpconstdup)};}
+\newcommand{\mccpdupsoft}{\addplot[mccp dup] coordinates {(-1,0) (0,0) (0,{1/(1+exp(12.5))})};
+  \addplot[mccp dup curve] {1/(1+exp(-5*(x-\mccpomega)))};}
+\newcommand{\mccpdupbinary}{\addplot[mccp dup] coordinates {(-1,0) (\mccpomega,1) (5,1)};}
+\newcommand{\mccpoutflow}{\addplot[mccp outflow] coordinates {(-1,\mccpphi) (5,\mccpphi)};}
+
+\begin{groupplot}[
+  group style={group size=3 by 3, horizontal sep=0.60cm, vertical sep=0.80cm,
+               xlabels at=edge bottom, ylabels at=edge left,
+               xticklabels at=edge bottom, yticklabels at=edge left},
+  mccp nine,
+  xlabel={$E_i$}, ylabel={Probability},
+]
+  % --- row 1: no death ---
+  \nextgroupplot[title={\textbf{(a) Null Model}}]
+    \mccpdeathnone \mccpdupflow \mccpoutflow
+  \nextgroupplot[title={\textbf{(b) Differential Reproduction}}]
+    \mccpdeathnone \mccpdupsoft \mccpoutflow
+  \nextgroupplot[title={\textbf{(c) Threshold Reproduction}}]
+    \mccpdeathnone \mccpdupbinary \mccpoutflow
+  % --- row 2: Eq. 2 death ---
+  \nextgroupplot[title={\textbf{(d) Differential Death}}]
+    \mccpdeathsoft \mccpdupconst \mccpoutflow
+  \nextgroupplot[title={\textbf{(e) Energy-Graded Model}}]
+    \mccpdeathsoft \mccpdupsoft \mccpoutflow
+  \nextgroupplot[title={\textbf{(f) Diff.\ Death + Thr.\ Repro.}}]
+    \mccpdeathsoft \mccpdupbinary \mccpoutflow
+  % --- row 3: threshold death ---
+  \nextgroupplot[title={\textbf{(g) Threshold Death}}]
+    \mccpdeathbinary \mccpdupconst \mccpoutflow
+  \nextgroupplot[title={\textbf{(h) Thr.\ Death + Diff.\ Repro.}}]
+    \mccpdeathbinary \mccpdupsoft \mccpoutflow
+  \nextgroupplot[title={\textbf{(i) Hard-Threshold Model}}]
+    \mccpdeathbinary \mccpdupbinary \mccpoutflow
+\end{groupplot}
+
+% Column headers (reproduction rule) and row headers (death rule).
+\foreach \c/\lab in {1/{Constant reproduction}, 2/{Energy-graded reproduction (Eq.~3)}, 3/{Threshold reproduction}} {
+  \node[font=\footnotesize\itshape, anchor=south] at ([yshift=0.50cm]group c\c r1.north) {\lab};
+}
+\foreach \r/\lab in {1/{No death}, 2/{Energy-graded\\death (Eq.~2)}, 3/{Threshold\\death}} {
+  \node[font=\footnotesize\itshape, rotate=90, anchor=south, align=center] at ([xshift=-1.05cm]group c1r\r.west) {\lab};
+}
+
+% Legend below the grid.
+\node[font=\scriptsize, anchor=north] at ([yshift=-0.80cm]group c2r3.south) {%
+  \tikz[baseline=-0.5ex]{\draw[orange!85!black, line width=0.9pt] (0,0) -- (0.40cm,0);}%
+  \ $P(\mathrm{death})$\quad
+  \tikz[baseline=-0.5ex]{\draw[blue!70!black, line width=0.9pt] (0,0) -- (0.40cm,0);}%
+  \ $P(\mathrm{repro})$\quad
+  \tikz[baseline=-0.5ex]{\draw[gray!55!black, line width=0.9pt, dashed] (0,0) -- (0.40cm,0);}%
+  \ $P(\mathrm{outflow})$\ $(\phi=0.2)$%
+};
+
+\end{tikzpicture}

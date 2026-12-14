@@ -1,0 +1,13 @@
+% Standalone wrapper for Fig.~2 (main-text all nine death x reproduction configurations).
+% run scripts/build_mccp_nine_conditions_figure.sh and include figures/Used/mccp_nine_conditions.pdf.
+\documentclass[border=0pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, shapes.geometric, shadings, intersections, matrix}
+\begin{document}
+\setlength{\textwidth}{6.0in}
+\input{mccp_nine_conditions_tikz.tex}
+\end{document}
