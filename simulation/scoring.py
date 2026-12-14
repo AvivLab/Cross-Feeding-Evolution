@@ -7,7 +7,7 @@ A simulation is a hit if it passes all three tests:
 
 All three use the last time step: its throughputs (Result.task_a, task_b) and the medium when its metabolism began.
 """
-# AI-WRITTEN (Claude Code, 2026-12), condensed from MCCP_Enzymes gui/metrics/calculators.py and neutral_replay.py.
+# Condensed from MCCP_Enzymes gui/metrics/calculators.py and neutral_replay.py.
 import numpy as np
 
 from model import metabolize, redraw_traits

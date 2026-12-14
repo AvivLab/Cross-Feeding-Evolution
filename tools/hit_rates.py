@@ -7,7 +7,6 @@ With the paper's settings it also compares the hits of every block with the reco
     python tools/hit_rates.py preset fig3a_block0 --to my.json
     python tools/hit_rates.py run my.json --out results/hit_rates
 """
-# AI-WRITTEN (Claude Code, 2026-12), new, for the desktop app.
 import os
 import sys
 

@@ -12,7 +12,6 @@ can be turned off, since the drift runs are slow at large sizes; sizes need no s
     python tools/population_size.py preset ed_fig5c_Y0.316 --to my.json
     python tools/population_size.py run my.json --out results/population_size
 """
-# AI-WRITTEN (Claude Code, 2026-12), new, for the desktop app.
 import os
 import sys
 from dataclasses import replace

@@ -1,6 +1,5 @@
 """Each tool's settings cut to a few simulations of 200 steps, so that a run takes seconds (checks/tools.py, gui.py,
 external.py)."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 from harness import tool_module, tool_settings
 
 SHORT = {"steps": 200}          # instead of the paper's 1000

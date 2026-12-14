@@ -2,7 +2,6 @@
 
 Dialogs (file choosers, message boxes) are replaced by stand-ins that record what would have been shown. Any error
 raised inside a Tk callback fails the check (Tk would only print it)."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import os
 import subprocess
 import sys

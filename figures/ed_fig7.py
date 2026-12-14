@@ -7,7 +7,6 @@ centred on its own mean A and sorted by the spread of A. The null model starts w
 Fig. 3a, b; the energy-graded model with 100, as in the main simulations.
 The traits are kept in output/ed_fig7_null1000.npz; delete that file to simulate again (under a minute on 10 cores).
 """
-# AI-WRITTEN (Claude Code, 2026-12), new.
 import os
 from concurrent.futures import ProcessPoolExecutor
 

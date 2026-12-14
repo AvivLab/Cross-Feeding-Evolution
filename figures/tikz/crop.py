@@ -10,7 +10,7 @@ keeps the original vector content: the source page is placed, clipped, on a new 
 
 Margins are "left top right bottom" in points, as in pdfcrop.
 """
-# AI-WRITTEN (Claude Code, 2026-12), copied from scripts/pdf_crop_fallback.py.
+# Copied from scripts/pdf_crop_fallback.py.
 
 from __future__ import annotations
 

@@ -12,7 +12,7 @@ Variants are the panel letters of Figure 2. Seeds follow Methods (Parameter samp
 commands repeat the reported simulations exactly. The full main set is 100,000 simulations per variant and Y and was
 run on a cluster; use --blocks to split it up.
 """
-# AI-WRITTEN (Claude Code, 2026-12); sampling and seeds follow the lab code's batch, re-run and test scripts.
+# Sampling and seeds follow the lab code's batch, re-run and test scripts.
 import argparse
 import csv
 import os

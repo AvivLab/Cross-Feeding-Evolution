@@ -4,7 +4,7 @@
 
 a, null model (one set of hits, drawn at every Y); b, energy-graded and c, hard-threshold model, per Y.
 """
-# AI-WRITTEN (Claude Code, 2026-12), condensed from scripts/plot_hit_rescreen_panel.py.
+# Condensed from scripts/plot_hit_rescreen_panel.py.
 import os
 import shutil
 from collections import defaultdict

@@ -12,7 +12,6 @@ Final traits, throughputs, medium, event counts, S and N must be exactly equal, 
 is compared for the first 3 qualifying runs of each condition. Any difference stops the test with an AssertionError
 naming the run; otherwise it ends 'ALL IDENTICAL'.
 """
-# AI-WRITTEN (Claude Code, 2026-12), new.
 import argparse
 import glob
 import json

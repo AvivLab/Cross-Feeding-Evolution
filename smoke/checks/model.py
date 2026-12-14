@@ -1,5 +1,4 @@
 """The model and its scoring (simulation/): invariants, determinism, edge cases, seeds and parameter draws."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace

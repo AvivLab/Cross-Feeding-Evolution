@@ -14,7 +14,6 @@ first outcome.
     python tools/reruns.py preset fig3c_Y1_first100 --to my.json
     python tools/reruns.py run my.json --out results/reruns
 """
-# AI-WRITTEN (Claude Code, 2026-12), new, for the desktop app.
 import os
 import sys
 

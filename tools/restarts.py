@@ -13,7 +13,6 @@ The paper's four conditions (data/path_points.csv) are presets; their seeds come
     python tools/restarts.py preset graded_Y10 --to my.json
     python tools/restarts.py run my.json --out results/restarts
 """
-# AI-WRITTEN (Claude Code, 2026-12), new, for the desktop app.
 import os
 import sys
 

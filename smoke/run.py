@@ -9,7 +9,6 @@
 The report goes to smoke/reports/<date_time>/report.md (and results.json); work folders are deleted unless --keep.
 Exit code 1 if any check failed.
 """
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import argparse
 import glob
 import json

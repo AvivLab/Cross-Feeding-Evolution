@@ -10,7 +10,6 @@ window). Neither count affects the simulation. Sizes are saved in sizes.npz (one
     python tools/population_time.py preset dead_cells --to my.json
     python tools/population_time.py run my.json --out results/population_time
 """
-# AI-WRITTEN (Claude Code, 2026-12), new, for the desktop app.
 import os
 import sys
 

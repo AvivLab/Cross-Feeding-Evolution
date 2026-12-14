@@ -23,7 +23,6 @@ that its results belong to one model; "Y" may list several values ("1, 10"; "gri
                        data/rerun_success.csv; "where" keeps rows, e.g. "set=revision"); only the rows of the
                        run's variant are taken
 """
-# AI-WRITTEN (Claude Code, 2026-12), new, for the desktop app's analysis tools.
 import argparse
 import copy
 import csv

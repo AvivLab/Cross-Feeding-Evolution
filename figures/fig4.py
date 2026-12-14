@@ -12,7 +12,7 @@ d  Runs continued to 10,000 steps: the share still cross-feeding at each length;
 fig4_dispersion.txt: at each restart step, the dispersion index D and its chi-squared P value (Methods, Between-run
 spread), computed while every run of the condition is still restarted.
 """
-# AI-WRITTEN (Claude Code, 2026-12), condensed from scripts/plot_path_dependence_options.py (option K).
+# Condensed from scripts/plot_path_dependence_options.py (option K).
 # Changed 2026-12-14: writes fig4_dispersion.txt, the dispersion-index test quoted in Results (was computed by no
 #   script here); panel c title: null model's runs alike to step 200; panel d axis without commas in four-digit
 #   numbers.

@@ -1,5 +1,4 @@
 """The recorded data (data/): headers, value ranges, and agreement between files that count the same simulations."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import math
 import os
 from collections import Counter, defaultdict

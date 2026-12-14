@@ -2,7 +2,7 @@
 
     python figures/tables.py        # reads hit_counts.csv, order_test.csv and test_counts.csv
 """
-# AI-WRITTEN (Claude Code, 2026-12), same statistics as the order-test and test-count scripts.
+# Same statistics as the order-test and test-count scripts.
 from common import mcnemar, pct, read, tee
 from fig3 import hit_rates
 from model import VARIANTS

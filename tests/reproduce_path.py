@@ -15,7 +15,6 @@ Null-model baseline (N0 = 1000): which of block 0's first 100 runs are hits, and
 Population scale: hits in block 0 of the null model at Y = 3.16, k = 10 (popsize_test.csv; the energy-graded
 runs at k = 10 take about a minute each, too long for a test). Ends 'all matched'.
 """
-# AI-WRITTEN (Claude Code, 2026-12), new.
 import argparse
 import itertools
 import os

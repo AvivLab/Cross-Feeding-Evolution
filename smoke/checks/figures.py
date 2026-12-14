@@ -1,5 +1,4 @@
 """The figure scripts (figures/): each redraws its figure exactly, into another folder, from data/ or a copy of it."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import csv
 import os
 import shutil

@@ -2,7 +2,7 @@
 # Build the three diagrams (Figs. 1 and 2, Extended Data Fig. 1) into output/.
 # Needs latexmk with pdfLaTeX, and PyMuPDF for cropping.
 # Writes to CF_OUT instead if it is set.
-# AI-WRITTEN (Claude Code, 2026-12), condensed from scripts/build_*_figure.sh.
+# Condensed from scripts/build_*_figure.sh.
 set -euo pipefail
 if [ -n "${CF_OUT:-}" ]; then mkdir -p "$CF_OUT"; CF_OUT="$(cd "$CF_OUT" && pwd)"; fi
 cd "$(dirname "$0")"

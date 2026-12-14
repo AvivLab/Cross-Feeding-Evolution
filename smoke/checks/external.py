@@ -1,6 +1,5 @@
 """The code outside its usual setting: run from another folder, from a copy in a path with spaces, in another locale,
 with a shadowing PYTHONPATH and without a display; it gives the same results and writes only what it is asked to."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import os
 import shutil
 

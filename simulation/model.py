@@ -16,7 +16,7 @@ order of the lab's full simulation package (MCCP_Enzymes), which ran the paper's
 tests/compare_with_full_code.py checks that both give identical runs. That package also has settings the paper does
 not use (cell and chemostat volumes, diffusion, facilitation, independent traits); this file has only the paper's model.
 """
-# AI-WRITTEN (Claude Code, 2026-12), condensed from MCCP_Enzymes simulation/core.py and helpers.py.
+# Condensed from MCCP_Enzymes simulation/core.py and helpers.py.
 from dataclasses import dataclass, field
 
 import numpy as np

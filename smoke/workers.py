@@ -1,5 +1,4 @@
 """Functions the checks run in worker processes (they must live in a module the workers can import by name)."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import os
 import sys
 

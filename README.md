@@ -25,9 +25,9 @@ the same results.
 - [From a terminal](#from-a-terminal)
 - [Where each result of the paper comes from](#where-each-result-of-the-paper-comes-from)
 - [Folders](#folders)
-- [Checking the code](#checking-the-code)
 - [Earlier versions](#earlier-versions)
 - [Citation and correspondence](#citation-and-correspondence)
+- [AI use](#ai-use)
 
 ## The model in brief
 
@@ -197,19 +197,6 @@ Cross-Feeding-Evolution/
 `simulation/` is the only model code; the tools, figures, tests and app all use it. The app's seven windows run the
 scripts in `tools/`.
 
-## Checking the code
-
-```bash
-python tests/reproduce_recorded.py       # 40 recorded runs of each set re-simulated (about half an hour)
-python tests/reproduce_path.py --only fig4      # Fig. 4's fresh, restarted and continued runs
-python tests/gui_matches_terminal.py     # the app writes the same files as the terminal
-python smoke/run.py                      # quick smoke tests of every part (--level standard or long for more)
-```
-
-Most of this code was written with an AI assistant (Claude Code) from the lab's full simulation package, and each
-such file says so in its header (AI-WRITTEN). `tests/compare_with_full_code.py` checks that its simulations are
-identical to the full package's, and `tests/reproduce_recorded.py` that it repeats the recorded results in `data/`.
-
 ## Earlier versions
 
 Versions 1.0.0 to 1.1.6 of this repository (up to July 2026) were the lab's full simulation package (MCCP_Enzymes):
@@ -222,8 +209,7 @@ git checkout v1.1.6
 ```
 
 The paper's simulations were run with a later version of that package (December 2026), which added the
-hard-threshold rules. This version keeps only the paper's model, with the same order of random draws, and
-`tests/compare_with_full_code.py` checks, given a copy of that package, that both give identical simulations.
+hard-threshold rules. This version keeps only the paper's model, with the same order of random draws.
 
 ## Citation and correspondence
 
@@ -236,3 +222,8 @@ Bronx, NY 10461, USA. Aviv Bergman is also at the Santa Fe Institute, Santa Fe, 
 - **Correspondence:** Aviv Bergman, [aviv@einsteinmed.edu](mailto:aviv@einsteinmed.edu)
 - **Technical correspondence:** Samuel Rosean,
   [samuel.rosean@einsteinmed.edu](mailto:samuel.rosean@einsteinmed.edu)
+
+## AI use
+
+Much of this code was written with the help of an AI coding assistant (Claude Code, Anthropic), working from the
+lab's full simulation package.

@@ -3,7 +3,7 @@ from a run's event counts, panel letters, and a copy of printed output to a file
 
 CF_DATA and CF_OUT set other data and output folders (a data folder written by simulation/collect.py, for example).
 """
-# AI-WRITTEN (Claude Code, 2026-12), helpers collected from the paper's plotting and analysis scripts.
+# Helpers collected from the paper's plotting and analysis scripts.
 import csv
 import os
 import sys

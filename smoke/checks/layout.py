@@ -1,5 +1,4 @@
 """Layout and documentation: files, review headers, READMEs, imports, requirements, privacy."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import ast
 import os
 import re
@@ -74,9 +73,14 @@ def python_compiles(ctx):
 
 @check()
 def review_headers(ctx):
-    """Every non-empty .py and .sh file of simulation/, tools/, figures/, tests/, smoke/ and app/ says AI-WRITTEN in
-    its first 40 lines, and HUMAN REVIEW: too where REVIEW.md is present (the published copy has neither)."""
-    marks = ("AI-WRITTEN", "HUMAN REVIEW:") if os.path.exists(REVIEW) else ("AI-WRITTEN",)
+    """Every non-empty .py and .sh file of simulation/, tools/, figures/, tests/, smoke/ and app/ has, in its first
+    40 lines, the two header marks REVIEW.md names. Skipped where REVIEW.md is not present (the published copy, whose
+    headers have no marks)."""
+    if not os.path.exists(REVIEW):
+        raise Skip("no REVIEW.md (it is only in the authors' copy)")
+    named = re.search(r"just below its docstring, with `([^`]+)` and `([^`:]+:)", text(REVIEW))
+    ctx.expect(named is not None, "REVIEW.md does not name the header marks")
+    marks = named.groups()
     bad, n = [], 0
     for p in files(".py", ".sh", under=OWN):
         if not text(p).strip():

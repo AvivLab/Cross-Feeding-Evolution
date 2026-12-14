@@ -3,7 +3,7 @@
     python app/main.py                       # runs are saved where you last chose, else in results/ here
     python app/main.py --save-folder DIR     # save runs in DIR (this session only)
 """
-# AI-WRITTEN (Claude Code, 2026-12), from the lab app's launcher (MCCP_Enzymes/Minimal/gui/launcher.py), with only the
+# From the lab app's launcher (MCCP_Enzymes/Minimal/gui/launcher.py), with only the
 # paper's analyses.
 import importlib
 import os

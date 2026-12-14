@@ -1,5 +1,4 @@
 """Every command line: help, refusals of bad input (a message, not a traceback), small real runs, determinism."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import json
 import math
 import os

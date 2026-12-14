@@ -12,7 +12,6 @@ and notes any Python warning raised outside smoke/'s own code.
 This file is also the program that runs one file of checks in its own process (run.py starts it):
     python smoke/harness.py smoke/checks/model.py --level quick --results out.jsonl --work WORKDIR
 """
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import argparse
 import csv
 import filecmp

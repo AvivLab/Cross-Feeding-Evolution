@@ -8,7 +8,6 @@ Run, Pause, Stop and Back. Run saves the settings in a new folder inside the sav
 from the code_release folder (shown in the window, to copy into a terminal; it writes the same files).
 Results tab: the summary and plots of a results folder, the last run's or any other.
 """
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import importlib
 import json
 import os

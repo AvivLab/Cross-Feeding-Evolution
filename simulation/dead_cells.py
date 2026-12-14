@@ -6,7 +6,6 @@ Repeats the first 1000 energy-graded simulations at Y = 1 and Y = 10, then keeps
 cells: each step adds that step's deaths and removes a fraction phi. The ratio compares mean dead with mean
 living cells over the last 500 time steps. Deaths do not affect the simulation in any other way.
 """
-# AI-WRITTEN (Claude Code, 2026-12), new.
 import argparse
 import csv
 import os

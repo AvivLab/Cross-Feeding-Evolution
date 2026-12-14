@@ -11,7 +11,6 @@
 5. Stop, Back and closing the window each end the run and every worker process it started.
 Ends 'ALL PASSED'. The windows are driven through their test hooks, win.analysis (app/window.py).
 """
-# AI-WRITTEN (Claude Code, 2026-12), rewritten for the analysis windows.
 import os
 import shutil
 import subprocess

@@ -11,7 +11,6 @@ b  Energy-graded model at N0 = 100 and 1000, Y = 0.1, 1 and 10: the start-size r
 c  Inflow, N0 and persistence threshold all multiplied by k = 10 and 100 (popsize_test.csv), from the same
    parameters and seeds as main blocks 0-9; k = 1 is those main blocks (hit_counts.csv, N0 = 100).
 """
-# AI-WRITTEN (Claude Code, 2026-12), new.
 import os
 
 from common import GREEN, OUT, pct, read, tee

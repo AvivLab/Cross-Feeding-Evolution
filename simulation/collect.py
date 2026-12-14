@@ -20,7 +20,6 @@ What each kind of result becomes:
 A test_counts.csv row counts the runs given for that variant, Y and N0, so give all 100 blocks to repeat the
 recorded counts. A file given twice is read once.
 """
-# AI-WRITTEN (Claude Code, 2026-12).
 import argparse
 import csv
 import os

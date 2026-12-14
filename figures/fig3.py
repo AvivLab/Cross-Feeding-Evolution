@@ -2,7 +2,7 @@
 
     python figures/fig3.py          # reads hit_counts.csv and rerun_success.csv; writes fig3.pdf
 """
-# AI-WRITTEN (Claude Code, 2026-12), condensed from scripts/plot_figure3_revision.py.
+# Condensed from scripts/plot_figure3_revision.py.
 # Changed 2026-12-14: panel a also draws the hard-threshold model.
 import os
 from collections import defaultdict

@@ -9,7 +9,6 @@ size is followed from its event counts; the table reports, over runs that did no
 final size (and, for comparison, the mean size over time steps). The persistence threshold affects only scoring, not
 the dynamics, so it is not needed here. k = 100 at Y = 10 takes about half an hour on 10 cores; the rest, minutes.
 """
-# AI-WRITTEN (Claude Code, 2026-12), new.
 import os
 from multiprocessing import Pool
 

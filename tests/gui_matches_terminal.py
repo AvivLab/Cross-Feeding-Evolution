@@ -9,7 +9,6 @@ then Save Plots as PNG. Then run the command the window displays, in a shell, wr
 display. Writes to results/gui_test/ (removed afterwards unless --keep). Ends 'ALL IDENTICAL'.
 The window is driven through its test hooks, win.analysis (app/window.py).
 """
-# AI-WRITTEN (Claude Code, 2026-12), rewritten for the analysis windows.
 import filecmp
 import os
 import shlex

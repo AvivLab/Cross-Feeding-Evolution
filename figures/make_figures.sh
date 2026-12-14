@@ -3,7 +3,6 @@
 #   figures/make_figures.sh                                                 # from the top folder
 #   CF_DATA=results/data CF_OUT=results/figures figures/make_figures.sh     # from a folder written by collect.py
 # CF_DATA and CF_OUT are relative to where the command is run; it works from any folder.
-# AI-WRITTEN (Claude Code, 2026-12), new.
 set -euo pipefail
 if [ -n "${CF_DATA:-}" ]; then   # a missing folder must stop here, not fall back to data/
   [ -d "$CF_DATA" ] || { echo "make_figures.sh: CF_DATA folder not found: $CF_DATA" >&2; exit 1; }

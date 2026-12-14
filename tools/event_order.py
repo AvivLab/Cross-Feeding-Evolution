@@ -9,7 +9,6 @@ outcome changed. With the paper's settings it also compares every run with data/
     python tools/event_order.py preset table3_Y10 --to my.json
     python tools/event_order.py run my.json --out results/event_order
 """
-# AI-WRITTEN (Claude Code, 2026-12), new, for the desktop app.
 import os
 import sys
 

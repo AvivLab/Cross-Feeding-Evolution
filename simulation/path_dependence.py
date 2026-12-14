@@ -20,7 +20,7 @@ Steps:
    what is done here.
 Seeds follow the cluster scripts that made the recorded data (HPC/path_dependence/ in the paper repository).
 """
-# AI-WRITTEN (Claude Code, 2026-12), condensed from the cluster scripts HPC/path_dependence/{pd_common,stability,
+# Condensed from the cluster scripts HPC/path_dependence/{pd_common,stability,
 #   contingency}.py, which ran the lab code; seeds, step grids and run selection are theirs.
 import argparse
 import csv

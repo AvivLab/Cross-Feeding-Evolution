@@ -1,5 +1,4 @@
 """The full tests of tests/ (each tens of minutes): level long only."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import os
 
 from harness import ROOT, check

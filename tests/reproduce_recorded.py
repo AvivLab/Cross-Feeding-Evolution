@@ -5,7 +5,6 @@
 Every repeated simulation must give the recorded outcome: hit or not for the main set and re-runs;
 and extinction, N, S and (where stored) P_nr as well for the order and size tests. Ends 'ALL REPRODUCED'.
 """
-# AI-WRITTEN (Claude Code, 2026-12), new.
 import itertools
 import math
 import os

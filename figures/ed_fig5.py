@@ -6,7 +6,6 @@ Repeats the first 1000 simulations of the main set in each condition: the null m
 null-model baseline of Fig. 3a, b) and the energy-graded model at three Y.
 The sizes are kept in output/ed_fig5.npz; delete that file to simulate again (several minutes).
 """
-# AI-WRITTEN (Claude Code, 2026-12), new.
 import os
 from concurrent.futures import ProcessPoolExecutor
 

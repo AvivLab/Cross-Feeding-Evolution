@@ -3,7 +3,6 @@
 Used by the figure scripts (figures/common.py) and the analysis tools (tools/toolkit.py), so both compute them the
 same way.
 """
-# AI-WRITTEN (Claude Code, 2026-12).
 import math
 
 Z95 = 1.959964      # two-sided 95% normal quantile

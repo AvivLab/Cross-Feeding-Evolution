@@ -1,5 +1,4 @@
 """The seven analysis tools (tools/): settings, every source of simulations, small real runs, results and plots."""
-# AI-WRITTEN (Claude Code, 2026-12), new for the release.
 import json
 import os
 import re

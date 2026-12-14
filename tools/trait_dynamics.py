@@ -10,7 +10,6 @@ figures/ed_fig3.py, the final distributions those of figures/ed_fig7.py.
     python tools/trait_dynamics.py preset ed_fig3 --to my.json
     python tools/trait_dynamics.py run my.json --out results/trait_dynamics
 """
-# AI-WRITTEN (Claude Code, 2026-12), new, for the desktop app.
 import os
 import sys
 
