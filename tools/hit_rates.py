@@ -101,7 +101,7 @@ def plots(folder):
     by = kit.groups(rows, lambda r: f"{r['variant']}, N0 = {r['N0']}")
     fig, (ax,) = kit.figure()
     kit.rate_plot(ax, {name: kit.hit_counts(group, "Y") for name, group in by.items()},
-                  "Y (energy per unit of Task B, relative to Task A)", log_x=True)
+                  "Y (Task B/Task A energy yield ratio)", log_x=True)
     ax.set_title("Hit rate", fontsize=10, loc="left")
 
     fig2, (ax2,) = kit.figure()

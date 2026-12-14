@@ -28,7 +28,7 @@ Recorded results of the full simulations, which the figures are drawn from. They
   multiplied by `k` (10 or 100), from the same parameters and seeds as the N0 = 100 blocks 0-9 of `hit_counts.csv`;
   all conditions complete (energy-graded Y = 3.16 and 10 at k = 100 were run as split jobs with the same seeds,
   finished 2026-12-13). `Y` is a
-  label: 0.316 and 3.16 stand for the grid values 10^-0.5 and 10^0.5, which the cluster ran.
+  label: 0.316 and 3.16 stand for the Y values 10^-0.5 and 10^0.5, which the cluster ran.
 - `rerun_success.csv`: for each hit, how many of its 20 re-runs were hits again. `run` = 1000 × block + position.
   `set`: `revision` (N0 = 100 runs), `revision_null_N0_1000` (null-model baseline), `original` (submitted version).
 - `test_counts.csv`: simulations remaining after each test, with starting size `N0` (the null model at 100 and 1000).

@@ -11,7 +11,7 @@ release (`tools/`, `figures/`, `tests/`) imports its model code from here.
 | `stats.py` | Wilson intervals and the exact McNemar test, for the figures and the tools |
 | `path_dependence.py` | Fig. 4's simulations: fresh runs, restarts from saved states, and continued runs |
 | `collect.py` | Turns the output of the two scripts above into files like those in `data/`, so the figures can be drawn from new runs |
-| `dead_cells.py` | How many dead cells would accumulate if they left only by outflow |
+| `dead_cells.py` | How many dead organisms would accumulate if they left only by outflow |
 
 Read them in this order. `model.py` and `scoring.py` are the model; the rest only choose which simulations to run
 and count the results.

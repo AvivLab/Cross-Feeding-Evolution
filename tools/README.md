@@ -36,7 +36,7 @@ A settings file is JSON with three parts:
 - `simulations`: which simulations to run. A run takes one model variant (`variant`, one letter a-i), so that its
   results belong to one model; the settings check refuses several. `source` is one of
   - `sampled`: parameter vectors drawn as in the paper (Extended Data Table 1), each with the paper's seed:
-    `variant`, `Y` (several values allowed, or `grid` for the paper's 11), `blocks`, `first` and `count` within
+    `variant`, `Y` (several values allowed, or `grid` for all 11 Y values, 10^-4 to 10), `blocks`, `first` and `count` within
     each block; `bounds` changes a parameter's range, keeping the other draws;
   - `runs`: chosen runs of the paper's design, `"variant Y run; ..."`, all of one variant;
   - `vector`: one parameter vector you give, with the seeds you give;

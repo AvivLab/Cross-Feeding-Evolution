@@ -13,17 +13,24 @@ opens its window. Each window has:
 
 - a **Setup** tab: the settings form (which simulations, parameter ranges, the tool's own settings, scoring), with
   a short explanation of each setting beside it (more on hover for the model variants and each parameter) and,
-  under the model variant (one per run), its chance of death and of reproducing per step against a cell's energy,
+  under the model variant (one per run), its death and reproduction probabilities per time step against an
+  organism's energy,
   drawn with `simulation/model.py`'s own functions for the parameter sets the runs will use and redrawn as the
   settings change; **Start from an example…** (ready-made settings, the tool's presets, to change from), **Open…**,
   **Save…** and **Reset**; and the **Run** panel: **Run**, **Pause**, **Stop** and **← Back**, how many simulations
-  the settings select, the save folder (**Choose…**), the worker processes, the run's output, and **Show the
+  the settings select, the save folder (**Show**, **Choose…**), the worker processes, the run's output, and **Show the
   terminal command**. Shortcuts: ⌘Return (Ctrl+Return) runs, ⌘. stops, ⌘O and ⌘S open and save settings.
   Run saves the settings in a new folder inside the save folder and runs the tool's command on it, from the top
   folder (the one with `app/` and `tools/`); typed in a terminal, that command writes the same files
   (`tests/gui_matches_terminal.py` checks this);
 - a **Results** tab: the summary (any comparison with the recorded data in grey) and the plots of the last run or
-  of any results folder you open, the run's settings, and **Save Plots as PNG**.
+  of any results folder you open (**Open Results Folder…**), the run's settings, **Save Plots as PNG** and **Show
+  Folder**.
+
+Labels follow the paper: parameters carry the names and symbols of its Extended Data Table 1 (maintenance cost c_m,
+death decay λ, flow fraction φ, ...), the scoring its tests (persistence N_G, specialization index S, drift
+percentile P_nr, matched drift runs R), and Y offers "all 11 Y values" (10^-4 to 10), saved in settings files as
+`grid`.
 
 The app runs no simulation itself: every run is the tool's command line, in its own process.
 

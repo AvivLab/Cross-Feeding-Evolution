@@ -5,10 +5,11 @@
 
 Code and data for *No Built-In Winners: Cross-Feeding from a Neutral Trade-Off* (Samuel Rosean and Aviv Bergman).
 
-An agent-based chemostat model in which every cell splits its effort between two tasks: Task A turns the food M1
-into M2, and Task B uses M2. This repository holds the model, its scoring, every set of simulations the paper
-reports, the recorded results, the script for each figure and table, and a desktop app that runs each analysis with
-the paper's settings or your own. Every analysis can also be run from a terminal, with the same settings files and
+An agent-based chemostat model in which every organism splits its metabolic capacity between two tasks: Task A
+turns the inflowing metabolite M1 into M2, and Task B converts M2 into waste. This repository holds the model, its
+scoring, every set of simulations the paper reports, the recorded results, the script for each figure and table, and
+a desktop app for exploring the model: change the model variant, Y, the parameters and the scoring, run the
+simulations and see the results. Every analysis can also be run from a terminal, with the same settings files and
 the same results.
 
 - **Version:** 2.0.0 (2026-12)
@@ -30,19 +31,23 @@ the same results.
 
 ## The model in brief
 
-Each cell has a trait A, its share of effort on Task A (Task B gets 1 - A), and an energy store E. Every time step:
+Each organism has a trait A, the fraction of its metabolic capacity allocated to Task A (Task B gets 1 - A), and
+an energy E. Every time step:
 
-1. M1 flows into the shared medium.
-2. Task A turns M1 into M2 and gives 1 unit of energy per unit; Task B uses M2 and gives Y units per unit.
-3. Each cell's energy rises by what its tasks gave and falls by a maintenance cost.
-4. Cells die and reproduce, with chances that (depending on the model variant) depend on their energy; an
+1. M1 flows into the shared pools of the well-mixed chemostat.
+2. Task A turns M1 into M2 and gives 1 unit of energy per unit; Task B converts M2 into waste and gives Y units
+   per unit (Y, the Task B/Task A energy yield ratio).
+3. Each organism's energy rises by what its tasks gave and falls by a maintenance cost.
+4. Organisms die and reproduce with probabilities that, depending on the model variant, depend on their energy; an
    offspring's trait may mutate.
-5. Each cell flows out with chance phi, and the medium is diluted by the same share.
+5. Each organism flows out with probability φ (the flow fraction), and a fraction φ of each metabolite is washed
+   out.
 
-Nine model variants combine a death rule (none, graded or threshold) with a reproduction rule (constant, graded or
-threshold); the desktop app draws each variant's curves. A run is scored at its last step and counts as
-cross-feeding (a *hit*) when its population persists (more than 50 cells), its cells specialize (S above 0.3) and
-they exchange M2 more than in 95% of matched runs with no selection (P_nr above 95).
+Nine model variants combine a death rule (none, energy-graded or threshold) with a reproduction rule (constant,
+energy-graded or threshold); the desktop app draws each variant's curves. A run is scored at its final time step
+and counts as cross-feeding (a *hit*) when it passes three tests: persistence (final population N_G above 50),
+specialization (specialization index S above 0.3) and exchange versus drift (its exchange fraction X exceeds that
+of 95% of matched drift runs, P_nr above 95).
 
 The full description is in the paper's Methods, and in the docstrings of `simulation/model.py` and
 `simulation/scoring.py`, which are short and meant to be read.
@@ -105,7 +110,8 @@ Each opens in its own window:
 
 1. **Choose the settings.** Set the model variant, Y, the parameters and the scoring as you like, or fill the form
    from **Start from an example…** and change it from there. Beside each setting is what it does; the model
-   variant's curves (its chance of dying and of reproducing per step, against a cell's energy) are drawn under it,
+   variant's curves (its death and reproduction probabilities per time step, against an organism's energy) are
+   drawn under it,
    for the parameter sets the runs will use, and redrawn as you change them. A run takes one model variant.
    **Save…** and **Open…** keep settings in a file; **Reset** brings back the defaults.
 2. **Run.** The **Run** panel says how many simulations the settings select. **Run** (⌘Return or Ctrl+Return)
@@ -116,7 +122,7 @@ Each opens in its own window:
    which writes the same files.
 3. **Read the results.** The **Results** tab shows the summary (with a comparison against the recorded data when
    the settings are the paper's) and the plots, which **Save Plots as PNG** writes as files. **Open Results
-   Folder…** opens any earlier run.
+   Folder…** opens any earlier run, and **Show Folder** opens the run's folder.
 
 <p align="center">
   <img src="docs/hit_rates_results.png" alt="The Hit rates window, Results tab" width="900" />
