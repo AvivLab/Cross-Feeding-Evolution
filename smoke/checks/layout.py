@@ -20,7 +20,7 @@ GENERATED = ("output/", "results/", "reports/", "plots/", "fig4_Y10/", "e_Y1", "
              "dead_cells.csv", "order_Y10", "size_1000", "a_Y1_N1000", "e_Y10_k10", "points.csv", "runs.csv",
              "design.csv", "reruns.csv", "summary.txt", "settings.json", "fresh.csv", "restarts.csv", "continued.csv",
              "sizes.npz", "traits.npz", "dynamics.npz", "tables.txt", "size_test.txt", "scale_sizes.txt",
-             "fig4_dispersion.txt", "ed_fig",
+             "fig4_dispersion.txt", "ed_fig", "ed_persistence.",
              "fig1.pdf", "fig2.pdf", "fig3.pdf", "fig4.pdf", "size_test.pdf", "gui_test/", "Used/", "HPC/",
              "MCCP_Enzymes", "<", "*", "scripts/build")
 # A command in a code block: optional VAR=value words, then python SCRIPT.py or SCRIPT.sh.

@@ -1,11 +1,9 @@
-"""Restarts and continued runs: when is a run's outcome decided, and does cross-feeding last? (Fig. 4)
+"""Restarts and continued runs: when is a run's outcome decided (Fig. 4), and does cross-feeding last?
 
 One parameter vector, many seeds (simulation/path_dependence.py, with every setting open to change):
 1. Fresh runs: how many of n seeds give a hit at the last step.
-2. Restarts: the first few hits and non-hits that did not die out are saved at steps through the run (fractions of
-   the step at which a hit first scores, and the first steps at which A diverges from the start by more than delta,
-   in any cell and in more than a share of cells); from each saved state, new seeds run to the end. The share of
-   those that are hits shows when the outcome was decided.
+2. Restarts: the first few hits and non-hits that did not die out are all saved at the same steps; from each saved
+   state, new seeds run to the end. The share of those that are hits shows when the outcome was decided.
 3. Continued runs: the first hits and non-hits still alive are run on with their own seed, and scored at each
    length.
 The paper's four conditions (data/path_points.csv) are presets; their seeds come from the seed index.
@@ -28,8 +26,8 @@ QUESTION = "When during a run is its outcome decided, and does cross-feeding las
 SOURCES = ["vector"]
 DEFAULTS = {"simulations": dict(kit.SIMULATIONS, source="vector"),
             "restart": {"name": "custom", "seed_index": 0, "n_fresh": pd.N_FRESH, "n_focal": pd.N_FOCAL,
-                        "n_restarts": pd.N_RESTARTS, "fractions": ", ".join(f"{f:g}" for f in pd.FRACTIONS),
-                        "delta": pd.DELTA, "share": pd.SHARE, "n_continued": pd.N_CONTINUED,
+                        "n_restarts": pd.N_RESTARTS, "restart_steps": ", ".join(map(str, pd.RESTART_STEPS)),
+                        "n_continued": pd.N_CONTINUED,
                         "lengths": ", ".join(map(str, pd.LENGTHS))},
             "scoring": dict(kit.SCORING)}
 FORM = [("Parameter set", "simulations"),
@@ -40,10 +38,8 @@ FORM = [("Parameter set", "simulations"),
             ("restart.n_fresh", "Fresh runs", "int", "seeds run to the last step"),
             ("restart.n_focal", "Hits and non-hits restarted", "int", "the first of each among the fresh runs"),
             ("restart.n_restarts", "Restarts per saved state", "int", "new seeds from each saved state"),
-            ("restart.fractions", "Saved at fractions of the hit step", "text",
-             "of the first step at which a hit scores"),
-            ("restart.delta", "Divergence delta", "float", "|A - A0| above which an organism has diverged"),
-            ("restart.share", "Divergence share", "float", "share of diverged organisms for the second saved step")]),
+            ("restart.restart_steps", "Restarted from steps", "text", "the same for every run; steps past the end are "
+                                                                      "left out")]),
         ("Continued runs", [("restart.n_continued", "Hits and non-hits continued", "int", "the first of each"),
                             ("restart.lengths", "Lengths", "text", "steps at which each is scored")]),
         ("Scoring", "scoring")]
@@ -55,8 +51,8 @@ def paper_conditions():
     for r in kit.read_csv(os.path.join(kit.DATA, "path_points.csv")):
         vector = {k: r[k] for k in kit.VECTOR if r.get(k)}
         out[r["condition"]] = {"name": f"{kit.VARIANTS[r['variant']][0]} at Y = {float(r['Y']):.3g}: a recorded hit's "
-                                       f"parameters (about 15 min on 10 cores)",
-                               "label": f"Fig. 4, {r['condition']}: {r['source']} (about 15 min on 10 cores)",
+                                       f"parameters (1 to 3 h on 10 cores)",
+                               "label": f"Fig. 4, {r['condition']}: {r['source']} (1 to 3 h on 10 cores)",
                                "settings": {"simulations": {"source": "vector", "variant": r["variant"], "Y": r["Y"],
                                                             "N0": int(r["N0"]), "vector": vector},
                                             "restart": {"name": r["condition"], "seed_index": int(r["index"])}}}
@@ -70,8 +66,7 @@ def options(settings):
     """path_dependence.Options from the settings."""
     r = settings["restart"]
     return pd.Options(n_fresh=int(r["n_fresh"]), n_focal=int(r["n_focal"]), n_restarts=int(r["n_restarts"]),
-                      n_continued=int(r["n_continued"]), fractions=tuple(kit.numbers(r["fractions"], float)),
-                      delta=float(r["delta"]), share=float(r["share"]),
+                      n_continued=int(r["n_continued"]), restart_steps=tuple(kit.numbers(r["restart_steps"])),
                       lengths=tuple(kit.numbers(r["lengths"])), scoring=kit.scoring_args(settings))
 
 
@@ -94,7 +89,7 @@ def run(settings, out, workers):
                                                   for s, _, h, e, n in fresh])
 
     print("progress 0/1 restarts (saved states, then restarts)", flush=True)
-    rows, _ = pd.restarts(index, p, pd.pick(fresh, opt.n_focal), workers, opt=opt)
+    rows = pd.restarts(index, p, pd.pick(fresh, opt.n_focal), workers, opt=opt)
     print("progress 1/1 restarts", flush=True)
     columns = ("condition", "seed", "hit_at_end", "step", "n", "k")
     kit.write_csv(os.path.join(out, "restarts.csv"), [dict(zip(columns, (name, *r))) for r in rows])

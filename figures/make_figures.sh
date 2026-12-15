@@ -14,7 +14,7 @@ PYTHON="${PYTHON:-python3}"
 OUTDIR="${CF_OUT:-$PWD/output}"
 mkdir -p "$OUTDIR"
 figures/tikz/build.sh                             # Figs. 1 and 2, Extended Data Fig. 1
-for f in fig3 fig4 ed_fig2 ed_fig3 ed_fig5 ed_fig7; do   # ed_fig3, ed_fig5, ed_fig7 simulate if not kept
+for f in fig3 fig4 ed_fig2 ed_fig3 ed_fig5 ed_fig7 ed_persistence; do   # ed_fig3, ed_fig5, ed_fig7 simulate if not kept
   "$PYTHON" "figures/$f.py"
 done
 "$PYTHON" figures/tables.py       # Extended Data Tables 3 and 4, hit rates: tables.txt

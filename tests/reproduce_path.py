@@ -8,9 +8,8 @@ Fig. 4 and null-model baseline results.
 For each Fig. 4 condition (about 15 minutes on 10 cores in all):
   1. the 200 fresh runs: each one's outcome (path_fresh.csv), and the 10 restarted runs (seeds and classes)
      of path_restarts.csv;
-  2. the saved steps of the first restarted hit and non-hit, as listed in path_restarts.csv;
-  3. k of 100 restarts from 2 saved steps (one in a hit, one in a non-hit);
-  4. the first continued hit and non-hit at 1000, 2000 and 3000 steps (path_continued.csv).
+  2. k of 100 restarts from 2 saved steps (one in a hit, one in a non-hit);
+  3. the first continued hit and non-hit at 1000, 2000 and 3000 steps (path_continued.csv).
 Null-model baseline (N0 = 1000): which of block 0's first 100 runs are hits, and the re-runs of its first 2 hits.
 Population scale: hits in block 0 of the null model at Y = 3.16, k = 10 (popsize_test.csv; the energy-graded
 runs at k = 10 take about a minute each, too long for a test). Ends 'all matched'.
@@ -58,24 +57,16 @@ def fig4(workers):
               (sum(h for _, h in recorded_fresh), True))
         focal = pick(fresh, N_FOCAL)
         check("restarted runs", focal, [(s, h) for c, s, h in recorded if c == cond])
-        # 2 and 3. saved steps and restarts of the first hit and the first non-hit
+        # 2. restarts of the first hit and the first non-hit
         hit, non = focal[0], focal[N_FOCAL]
         only = set()
         for seed, h in (hit, non):
             recorded_steps = sorted(recorded[cond, seed, h])
             only.add((seed, recorded_steps[h][0]))  # step 0 of the non-hit, the first saved step after 0 of the hit
-        rows, saved = restarts(index, p, focal, workers, only=only)
-        for (seed, h), steps in zip(focal, saved):
-            if (seed, h) in (hit, non):
-                check(f"saved steps of run {seed}", sorted(s for _, s, st in steps if st is not None and s < T),
-                      sorted(s for s, _ in recorded[cond, seed, h]))
-        ours = defaultdict(list)
+        rows = restarts(index, p, focal, workers, only=only)
         for seed, h, step, _, k in rows:
-            ours[seed, h, step].append(k)
-        for (seed, h, step), ks in sorted(ours.items()):
-            check(f"restarts of run {seed} from step {step}: hits of 100", sorted(ks),
-                  sorted(k for s, k in recorded[cond, seed, h] if s == step))
-        # 4. the same two runs continued
+            check(f"restarts of run {seed} from step {step}: hits of 100", k, dict(recorded[cond, seed, h])[step])
+        # 3. the same two runs continued
         for seed, _ in (hit, non):
             continued_rows = continued(p, [r for r in fresh if r[0] == seed], workers, (1000, 2000, 3000))
             ours = {L: int(h) for _, _, L, h in continued_rows}

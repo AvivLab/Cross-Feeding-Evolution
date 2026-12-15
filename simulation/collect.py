@@ -185,7 +185,7 @@ def gather(paths, set_name):
         kept_as_is = next((n for n in ("persistence.csv", "persistence_exchange.csv") if set(HEADERS[n]) == cols), None)
         if kept_as_is:
             out[kept_as_is] += rows
-            print(f"{path}: Fig. 4d results")
+            print(f"{path}: Extended Data Fig. 7 results")
             continue
         if not {"run", "hit"} <= cols:
             raise SystemExit(f"{path}: not an output of experiments.py (no run and hit columns)")

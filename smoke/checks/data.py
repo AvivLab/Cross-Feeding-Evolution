@@ -219,7 +219,8 @@ def popsize_labels_and_ranges(ctx):
 @check()
 def path_files_agree(ctx):
     """Fig. 4 files: 200 fresh runs per condition of path_points.csv, and no other condition; restarted runs
-    are fresh runs with the same outcome at step 1000, and so are the continued runs among those 200; 0 <= k <= n and steps 0-1000 in path_restarts.csv."""
+    are fresh runs with the same outcome at step 1000, and so are the continued runs among those 200;
+    0 <= k <= n, and every restarted run has the same restart steps."""
     fresh = {(r["condition"], r["seed"]): r["hit"] for r in rows("path_fresh.csv")}
     conditions = Counter(r["condition"] for r in rows("path_fresh.csv"))
     points = {r["condition"] for r in rows("path_points.csv")}
@@ -232,9 +233,16 @@ def path_files_agree(ctx):
     for r in rows("path_continued.csv"):              # some continued runs come from seeds past the 200 fresh runs
         if fresh.get((r["condition"], r["seed"]), r["hit_at_1000"]) != r["hit_at_1000"]:
             bad.append(f"path_continued.csv: {r['condition']} seed {r['seed']} has another outcome in path_fresh.csv")
+    use("simulation")
+    from path_dependence import RESTART_STEPS
+    steps = defaultdict(list)
     for r in rows("path_restarts.csv"):
-        if not 0 <= int(r["k"]) <= int(r["n"]) or not 0 <= int(r["step"]) <= 1000:
+        if not 0 <= int(r["k"]) <= int(r["n"]):
             bad.append(f"path_restarts.csv: {r}")
+        steps[r["condition"], r["seed"]].append(int(r["step"]))
+    for run, s in steps.items():
+        if s != list(RESTART_STEPS):
+            bad.append(f"path_restarts.csv: {run} restarted from {s}")
     for r in rows("path_continued.csv"):
         if int(r["length"]) == 1000 and r["hit"] != r["hit_at_1000"]:
             bad.append(f"path_continued.csv: {r['condition']} seed {r['seed']} differs from itself at 1000")
@@ -243,7 +251,7 @@ def path_files_agree(ctx):
 
 @check()
 def persistence_files_agree(ctx):
-    """Fig. 4d files: per condition 300 hits and 100 others, each run at the same five lengths, with its outcome at
+    """Extended Data Fig. 7 files: per condition 300 hits and 100 others, each run at the same five lengths, with its outcome at
     step 1000 as listed; the hits are in rerun_success.csv; persistence_exchange.csv holds only those hits."""
     runs, bad = defaultdict(dict), []
     for r in rows("persistence.csv"):

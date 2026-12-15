@@ -1,25 +1,21 @@
-"""Figure 4: when a run's outcome is decided (restarts from saved states) and whether cross-feeding lasts (runs
-continued to 10,000 steps). Panels a-c: one parameter vector per condition, runs differ only in their seed. Panel d:
-randomly drawn simulations of the main set, each with its own parameter vector.
+"""Figure 4: when a run's outcome is decided (restarts from saved states). One parameter vector per condition; runs
+differ only in their seed. Whether cross-feeding lasts is Extended Data Fig. 7 (figures/ed_persistence.py).
 
-    python figures/fig4.py      # reads path_fresh.csv, path_restarts.csv and persistence.csv; writes fig4.pdf
+    python figures/fig4.py      # reads path_fresh.csv and path_restarts.csv; writes fig4.pdf
                                 # and fig4_dispersion.txt (the between-run test quoted in Results)
 
 a  The restart test, drawn on a made-up example run.
 b  For each restarted run, the share of its 100 restarts that cross-feed at step 1000, by restart step.
 c  Each run's share at restart steps 0, 10, 50 and 200, against the range 100 restarts give if all runs had the same odds.
-d  Runs continued to 10,000 steps: the share still cross-feeding at each length; state at 1000 against 10,000.
 
-fig4_dispersion.txt: at each restart step, the dispersion index D and its chi-squared P value (Methods, Between-run
-spread), computed while every run of the condition is still restarted.
+fig4_dispersion.txt: at each restart step, the dispersion index I and its chi-squared P value (Methods, Between-run
+spread).
 """
 # Condensed from scripts/plot_path_dependence_options.py (option K).
-# Changed 2026-12-14: panel d from 100 continued hits and 100 non-hits per condition (was 10 and 10); title
-#   numbers updated.
+# Changed 2026-12-15: panel d (continued runs) moved to Extended Data Fig. 7; panel c takes its space.
 # Changed 2026-12-14: the dispersion index is called I, as in Methods (D is the death count).
 # Changed 2026-12-14: writes fig4_dispersion.txt, the dispersion-index test quoted in Results (was computed by no
-#   script here); panel c title: null model's runs alike to step 200; panel d axis without commas in four-digit
-#   numbers.
+#   script here); panel c title: null model's runs alike to step 200.
 # Changed 2026-12-13: panel c is a beeswarm of the runs at steps 0, 10, 50 and 200 against the range chance gives
 #   (was the dispersion index by restart step; the test itself is reported in the text), as in the paper script.
 import os
@@ -34,13 +30,11 @@ from matplotlib.patches import Patch, Rectangle
 
 CONDITIONS = ["graded_Y0.316", "graded_Y3.16", "graded_Y10", "null_Y1"]   # as in data/path_points.csv
 NAMES = ["$Y = 0.316$", "$Y = 3.16$", "$Y = 10$", "Null model"]          # null_Y1: a hit of the N0 = 1000 baseline
-COLORS = ["#e08214", "#2166ac", "#762a83", "#1b7837"]                       # one per condition, panel d
 BLUE, GREY = "#2f6db3", "#8c8c8c"   # runs that cross-fed at step 1000, and runs that did not
 MM = 1 / 25.4                       # inches per mm
 FS = 7                              # font size (pt)
 HI, LO = 0.9, 0.1                   # committed: Wilson interval stays >= 0.9 / <= 0.1
 RESTARTS = 100                      # restarts per saved state (column n of path_restarts.csv)
-LENGTHS = [1000, 2000, 3000, 5000, 10000]                   # lengths of the continued runs (time steps)
 SWARM_STEPS = [0, 10, 50, 200]      # restart steps of panel c
 CHANCE = "#f2e2a6"                  # panel c: the range if every run had the same odds
 
@@ -50,14 +44,10 @@ CHANCE = "#f2e2a6"                  # panel c: the range if every run had the sa
 def load():
     """Per condition, in the order of CONDITIONS, a dict with
     name, fresh: the share of the 200 fresh runs that cross-feed at step 1000 (path_fresh.csv),
-    runs: the restarted runs (see restarted_run), hits first, then by commitment step, then by seed,
-    ext: the continued runs, {run: (hit at 1000, [hit at 2000, 3000, 5000, 10,000])} (persistence.csv)."""
+    runs: the restarted runs (see restarted_run), hits first, then by commitment step, then by seed."""
     restarts = defaultdict(lambda: defaultdict(list))
     for r in read("path_restarts.csv"):
         restarts[r["condition"]][(r["seed"], int(r["hit_at_1000"]))].append((int(r["step"]), int(r["k"]), int(r["n"])))
-    lengths = defaultdict(lambda: defaultdict(dict))
-    for r in read("persistence.csv"):
-        lengths[r["condition"]][(r["run"], int(r["hit_at_1000"]))][int(r["length"])] = int(r["hit"])
     fresh_runs = defaultdict(list)
     for r in read("path_fresh.csv"):
         fresh_runs[r["condition"]].append(int(r["hit"]))
@@ -66,10 +56,7 @@ def load():
         fresh = sum(fresh_runs[cond]) / len(fresh_runs[cond])
         runs = [restarted_run(seed, cls, rows) for (seed, cls), rows in restarts[cond].items()]
         runs.sort(key=run_order)
-        ext = {}
-        for (run, cls), hit_at in sorted(lengths[cond].items()):
-            ext[run] = (cls, [hit_at[L] for L in LENGTHS[1:]])
-        data.append(dict(name=name, fresh=fresh, runs=runs, ext=ext))
+        data.append(dict(name=name, fresh=fresh, runs=runs))
     return data
 
 
@@ -101,12 +88,9 @@ def run_order(run):
     return -run[1], step if step is not None else 1e9, run[0]
 
 
-def value_at(run, s):
-    """Share at restart step s (last checkpoint at or before s); NaN past the run's last restart."""
-    st, p = run[2], run[3]
-    if s > st[-1]:
-        return np.nan
-    return p[np.searchsorted(st, s, side="right") - 1]
+def shares_at(d, s):
+    """Every run's share at restart step s (all runs are restarted from the same steps)."""
+    return np.array([run[3][run[2] == s][0] for run in d["runs"]])
 
 
 def swarm(y, ax, half=0.42, ms=2.3):
@@ -226,13 +210,13 @@ def restart_panel(fig):
     ax.text(t_late + 0.05, top, "100%", ha="left", va="center", **small)
 
 
-# ---- panels b to d ----
+# ---- panels b and c ----
 
 def commitment_panel(fig, data):
     """Panel b: one small panel per condition; one line per restarted run, with the point where it commits."""
     label(fig, 0.255, 0.975, "b")
     fig.text(0.275, 0.975, "Outcomes are committed by step 100 (most by 50) at $Y = 3.16$ and 10;\n"
-             "late or never at $Y = 0.316$; null-model restarts rarely cross-feed",
+             "late or never at $Y = 0.316$; null-model restarts rarely cross-feed before 900",
              fontsize=FS + 0.5, fontweight="bold", va="top")
     w, gap, x0 = 0.152, 0.016, 0.32
     for j, d in enumerate(data):
@@ -267,20 +251,20 @@ def commitment_panel(fig, data):
                         Line2D([], [], ls="none", marker="o", ms=3.4, color="black",
                                label="committed (95% CI then stays ≥90% / ≤10%)"),
                         Line2D([], [], ls="none", marker="o", ms=3.4, mfc="white", mec="black",
-                               label="not committed (last restart)")],
+                               label="not committed by step 900")],
                loc="upper left", bbox_to_anchor=(0.27, 0.935), ncol=3, frameon=False, handlelength=1.4,
                columnspacing=0.9, handletextpad=0.4)
 
 
 def swarm_panel(fig, data):
     """Panel c: each run's share at a few restart steps, against the 95% range 100 restarts give if every run had the
-    condition's mean share. A step where a hit is no longer restarted is marked '-'."""
+    condition's mean share."""
     label(fig, 0.012, 0.505, "c")
-    fig.text(0.04, 0.505, "Runs start alike and end far apart at $Y = 3.16$\nand 10; slowly at 0.316; null alike to "
-             "step 200", fontsize=FS + 0.5, fontweight="bold", va="top")
-    fig.text(0.04, 0.455, "Each dot a run, restarted from steps 0, 10, 50 and 200;\nyellow, the range if every run "
+    fig.text(0.04, 0.505, "Runs start alike and end far apart at $Y = 3.16$ and 10; slowly at $Y = 0.316$; null nearly "
+             "alike to step 200", fontsize=FS + 0.5, fontweight="bold", va="top")
+    fig.text(0.04, 0.481, "Each dot a run, restarted from steps 0, 10, 50 and 200; yellow, the range if every run "
              "had the same odds", fontsize=FS, va="top", color="#333333")
-    ax = fig.add_axes([0.085, 0.11, 0.33, 0.25])
+    ax = fig.add_axes([0.085, 0.085, 0.9, 0.335])
     n = len(SWARM_STEPS)
     gap = n + 0.8                                 # x distance between conditions
     ax.set_xlim(-0.75, 3 * gap + n - 0.25)        # limits first: swarm() needs the final scale
@@ -288,24 +272,21 @@ def swarm_panel(fig, data):
     for j, d in enumerate(data):
         for k, s in enumerate(SWARM_STEPS):
             x0 = j * gap + k
-            v = np.array([value_at(r, s) for r in d["runs"]])
-            if np.isnan(v).any():                 # a hit is no longer restarted at this step
-                ax.text(x0, 3, "\u2013", ha="center", va="bottom", fontsize=FS - 1, color="#999999")
-                continue
+            v = shares_at(d, s)
             pbar = v.mean()
             h = 1.96 * np.sqrt(pbar * (1 - pbar) / RESTARTS)
             lo, hi = max(pbar - h, 0), min(pbar + h, 1)
             ax.add_patch(Rectangle((x0 - 0.44, 100 * lo), 0.88, 100 * (hi - lo), fc=CHANCE, ec="none", zorder=1))
-            for dx, y, run in zip(swarm(100 * v, ax), 100 * v, d["runs"]):
-                ax.plot(x0 + dx, y, "o", ms=2.3, mew=0, color=BLUE if run[1] else GREY, zorder=3, clip_on=False)
-        ax.text(j * gap + (n - 1) / 2, -21, d["name"], ha="center", va="top",
+            for dx, y, run in zip(swarm(100 * v, ax, ms=3.2), 100 * v, d["runs"]):
+                ax.plot(x0 + dx, y, "o", ms=3.2, mew=0, color=BLUE if run[1] else GREY, zorder=3, clip_on=False)
+        ax.text(j * gap + (n - 1) / 2, -13, d["name"], ha="center", va="top",
                 fontsize=FS - 0.5)
     ax.set_xticks([j * gap + k for j in range(len(data)) for k in range(n)])
-    ax.set_xticklabels([str(s) for _ in data for s in SWARM_STEPS], fontsize=FS - 2)
+    ax.set_xticklabels([str(s) for _ in data for s in SWARM_STEPS], fontsize=FS - 0.5)
     ax.tick_params(axis="x", length=1.5, pad=1)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Commitment\nprobability (%)")
-    ax.text(-0.75, -9.5, "step", fontsize=FS - 1.5, ha="right", va="top", color="#666666")
+    ax.text(-0.75, -4.5, "step", fontsize=FS - 1.5, ha="right", va="top", color="#666666")
     ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=3, color=BLUE, label="hit at step 1000"),
                        Line2D([], [], marker="o", ls="", ms=3, color=GREY, label="not"),
                        Patch(fc=CHANCE, label="range if runs were alike")], frameon=False, fontsize=FS - 1,
@@ -313,71 +294,14 @@ def swarm_panel(fig, data):
               handletextpad=0.3, borderaxespad=0.2)
 
 
-def persistence_panel(fig, data):
-    """Panel d: share of the runs that cross-fed at step 1000 still cross-feeding at each length (95% Wilson
-    interval), and the share of the others cross-feeding anew; below, a table of state at 1000 against 10,000."""
-    label(fig, 0.45, 0.505, "d")
-    fig.text(0.47, 0.505, "Of 300 random hits each, 49% still cross-feed at step\n10,000 at $Y = 10$, about 20% at $Y = 0.316$ and 3.16,\n"
-             "and 3% in the null model",
-             fontsize=FS + 0.5, fontweight="bold", va="top")
-    ax = fig.add_axes([0.53, 0.205, 0.45, 0.17])
-    xs = np.array(LENGTHS)
-    later = range(len(LENGTHS) - 1)                      # indices of 2000 ... 10,000 in each run's list
-    for j, (d, c) in enumerate(zip(data, COLORS)):
-        crossfed = [h for cls, h in d["ext"].values() if cls]
-        others = [h for cls, h in d["ext"].values() if not cls]
-        n = len(crossfed)
-        still = np.array([n] + [sum(h[i] for h in crossfed) for i in later])   # cross-feeding at each length
-        lo, hi = np.array([wilson(k, n)[1:] for k in still]).T
-        yerr = np.clip([100 * (still / n - lo), 100 * (hi - still / n)], 0, None)
-        ax.errorbar(xs, 100 * still / n, yerr=yerr, fmt="-o", color=c, ms=2.8, lw=1.0, elinewidth=0.6,
-                    capsize=0)
-        new = np.array([0] + [sum(h[i] for h in others) for i in later])
-        if new.any():
-            ax.plot(xs, 100 * new / len(others), ls=(0, (2, 1.5)), marker="x", ms=2.8, color=c, lw=0.8)
-    ax.set_xticks(xs)
-    ax.set_xticklabels([f"{v:,}" if v >= 10000 else str(v) for v in LENGTHS])   # commas only from five digits
-    ax.set_xlim(700, 10300)
-    ax.set_ylim(-4, 104)
-    ax.set_ylabel("Cross-feeding at this\nrun length (%, 95% CI)")
-    ax.set_xlabel("Run length (time steps)", labelpad=1)
-    ax.legend(handles=[Line2D([], [], color="black", marker="o", ms=2.8, lw=1, label="cross-fed at step 1000"),
-                       Line2D([], [], color="black", marker="x", ms=2.8, lw=0.8, ls=(0, (2, 1.5)),
-                              label="did not (newly cross-feeding)")],
-              frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2, handlelength=2)
-    transition_table(fig, data)
-
-
-def transition_table(fig, data):
-    """Number of continued runs by state at step 1000 and at 10,000, per condition; changes in bold."""
-    y0, dy = 0.115, 0.017
-    fig.text(0.47, y0 + 0.012, "Runs by state at step 1000 → at 10,000", fontsize=FS - 0.5,
-             va="bottom", color="#333333")
-    rows = [("cross-feeding → cross-feeding", (1, 1)), ("cross-feeding → not", (1, 0)),
-            ("not → cross-feeding", (0, 1)), ("not → not", (0, 0))]
-    columns = [0.685, 0.77, 0.855, 0.94]                 # x of each condition's column
-    for x, d, c in zip(columns, data, COLORS):
-        fig.text(x, y0, d["name"], fontsize=FS - 0.5, va="top", ha="center", color=c, fontweight="bold")
-    for i, (name, states) in enumerate(rows):
-        y = y0 - (i + 1) * dy
-        fig.text(0.47, y, name, fontsize=FS - 0.5, va="top", color="#333333")
-        for x, d in zip(columns, data):
-            m = sum(1 for cls, h in d["ext"].values() if (cls, h[-1]) == states)
-            fig.text(x, y, str(m), fontsize=FS - 0.5, va="top", ha="center",
-                     fontweight="bold" if states in ((1, 0), (0, 1)) and m else "normal")
-
-
 def dispersion_tests(data):
     """Print, per condition and restart step, I = var(p_i) / [pbar (1 - pbar) / 100] over the runs' commitment
-    probabilities p_i (each from its last saved state at or before the step) and P = chi2.sf((m - 1) D, m - 1).
-    Stops at the first step at which a run is no longer restarted; D is undefined if pbar is 0 or 1."""
+    probabilities p_i and P = chi2.sf((m - 1) I, m - 1); I is undefined if pbar is 0 or 1."""
     print("Between-run spread of commitment probabilities (Methods, Between-run spread; P values quoted in Results)")
     for d in data:
         print(f"\n{d['name'].replace('$', '')} ({len(d['runs'])} runs)\nstep        I           P")
-        for s in sorted({s for run in d["runs"] for s in run[2]}):
-            p = np.array([value_at(run, s) for run in d["runs"]])
-            if np.isnan(p).any():
-                break
+        for s in d["runs"][0][2]:
+            p = shares_at(d, s)
             m, pbar = len(p), p.mean()
             if pbar in (0, 1):
                 print(f"{int(s):>4}        -           -")
@@ -393,7 +317,6 @@ def main():
     restart_panel(fig)
     commitment_panel(fig, data)
     swarm_panel(fig, data)
-    persistence_panel(fig, data)
     fig.savefig(os.path.join(OUT, "fig4.pdf"))
     tee("fig4_dispersion.txt")
     dispersion_tests(data)

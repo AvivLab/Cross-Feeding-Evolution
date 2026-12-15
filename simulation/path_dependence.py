@@ -10,12 +10,9 @@ writes, for that condition,
 
 Steps:
 1. Fresh runs: 200 seeds. The restarted runs are the first 5 hits and the first 5 non-hits that did not die out.
-2. Reference step: for a hit, the first step on a grid of 5% of 1000 at which the run, stopped there, is a hit;
-   for a non-hit, 1000.
-3. Saved steps: 0, 5, 10, 20, 40, 60, 80 and 100% of the reference step, the first step at which some cell's A
-   differs from the starting A by more than 0.25, and the first at which over 1% of cells do.
-4. Restarts: from each saved state before step 1000, 100 runs to step 1000 with new seeds.
-5. Continued: the first 100 hits and 100 non-hits still alive at step 1000, run on with their own seed. Running
+2. Restarts: every restarted run is saved at the same 12 steps (RESTART_STEPS), and from each saved state 100 runs
+   with new seeds go on to step 1000.
+3. Continued: the first 100 hits and 100 non-hits still alive at step 1000, run on with their own seed. Running
    on from the saved state with the saved random state is the same as running the seed for longer, which is
    what is done here. When the 200 fresh runs hold fewer than 100 of either, further fresh seeds of the same
    formula (i = 200, 201, ...) are run until they do (more_fresh); they are used only to pick continued runs.
@@ -43,9 +40,7 @@ N_FRESH = 200                         # fresh runs per condition
 N_FOCAL = 5                           # restarted runs: this many hits and this many non-hits
 N_RESTARTS = 100                      # restarts from each saved step
 N_CONTINUED = 100                     # continued runs: this many hits and this many non-hits
-FRACTIONS = (0, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1)    # saved steps, as fractions of the reference step
-HIT_GRID = tuple(x / 20 for x in range(1, 21))       # 5%, 10%, ..., 100% of T: where a hit's reference step is sought
-DELTA, SHARE = 0.25, 0.01             # trait divergence: |A - A0| > 0.25 in any cell, and in over 1% of cells
+RESTART_STEPS = (0, 2, 5, 10, 20, 50, 100, 200, 400, 600, 800, 900)     # every restarted run is saved at these steps
 LENGTHS = (1000, 2000, 3000, 5000, 10000)            # lengths of the continued runs
 
 
@@ -57,10 +52,7 @@ class Options:
     n_focal: int = N_FOCAL
     n_restarts: int = N_RESTARTS
     n_continued: int = N_CONTINUED
-    fractions: tuple = FRACTIONS
-    hit_grid: tuple = HIT_GRID
-    delta: float = DELTA
-    share: float = SHARE
+    restart_steps: tuple = RESTART_STEPS
     lengths: tuple = LENGTHS
     scoring: tuple = ()
 
@@ -95,7 +87,7 @@ def fresh_seeds(index, n=N_FRESH):
 
 def restart_seed(index, run, checkpoint, j):
     """Seed of restart j from a saved step: seed_base(index, 3) + 1,000,003 run + 10,007 checkpoint + 7919 j.
-    run: position among the restarted runs (hits first); checkpoint: position in that run's list of saved steps."""
+    run: position among the restarted runs (hits first); checkpoint: position in the list of saved steps."""
     return seed_base(index, 3) + run * 1_000_003 + checkpoint * 10_007 + j * 7919
 
 
@@ -134,42 +126,10 @@ def pick(fresh, n):
     return hits + rest
 
 
-def saved_steps(job):
-    """Steps 2 and 3 for one restarted run. job (p, seed, hit[, Options]).
-
-    Returns [(label, step, State or None)], in the order the restart seeds number them (checkpoint position)."""
-    p, seed, hit, *rest = job
-    opt = rest[0] if rest else PAPER
-    n_steps = p.steps
-
-    # first step at which any cell, and then over `share` of the cells, differ from A0 by more than delta
-    first_deviant = share_deviant = None
-    for i, h in enumerate(simulate(p, seed, record=True).history):     # history[i]: the state after step i + 1
-        deviates = np.abs(h["A"] - p.A0) > opt.delta if len(h["A"]) else np.array([False])
-        if first_deviant is None and deviates.any():
-            first_deviant = i + 1
-        if share_deviant is None and deviates.mean() > opt.share:
-            share_deviant = i + 1
-            break
-
-    # reference step: for a hit, the first grid step at which the run, stopped there, is a hit
-    reference = n_steps
-    if hit:
-        for f in opt.hit_grid:
-            t = max(1, int(round(f * n_steps)))
-            if run_fresh((p, seed, t, opt.scoring))[2]:
-                reference = t
-                break
-
-    labels_at = {}                        # step -> its labels; one step can carry several
-    for f in opt.fractions:
-        labels_at.setdefault(int(round(f * reference)), []).append(f"frac_{f:g}")
-    for label, s in (("event_first_deviant", first_deviant), ("event_share", share_deviant)):
-        if s is not None and s <= n_steps:
-            labels_at.setdefault(s, []).append(label)
-    steps = sorted(labels_at)
-    states = simulate(p, seed, save_at=steps).states       # None for a step after the run died out
-    return [(label, s, states.get(s)) for s in steps for label in labels_at[s]]
+def saved_states(job):
+    """job (p, seed, steps): {step: the run's State at that step}; a step after the run died out is missing."""
+    p, seed, steps = job
+    return simulate(p, seed, save_at=steps).states
 
 
 def run_restart(job):
@@ -179,29 +139,28 @@ def run_restart(job):
 
 
 def restarts(index, p, focal, workers, only=None, opt=PAPER):
-    """Step 4. Rows (seed, hit_at_1000, step, n, k): k of the n restarts from that saved step were hits.
+    """Step 2. Rows (seed, hit_at_1000, step, n, k): k of the n restarts from that saved step were hits.
 
-    focal: [(seed, hit)] from pick(). only: a set of (seed, step) to restart, for tests. A step that carries two
-    labels is restarted twice, with different seeds, as in the cluster scripts; it gives two rows.
-    Also returns the saved steps of each run."""
-    checkpoints = pmap(saved_steps, [(p, s, h, opt) for s, h in focal], workers)
+    focal: [(seed, hit)] from pick(). only: a set of (seed, step) to restart, for tests. Steps at or past the end of
+    the run are left out."""
+    steps = [s for s in opt.restart_steps if s < p.steps]
+    saved = pmap(saved_states, [(p, seed, steps) for seed, _ in focal], workers)
     jobs, keys = [], []
-    for run_position, ((seed, hit), saved) in enumerate(zip(focal, checkpoints)):
-        for checkpoint, (_, step, state) in enumerate(saved):
-            if state is None or step >= p.steps or (only is not None and (seed, step) not in only):
+    for run_position, ((seed, hit), states) in enumerate(zip(focal, saved)):
+        for checkpoint, step in enumerate(steps):
+            if step not in states or (only is not None and (seed, step) not in only):
                 continue
             for j in range(opt.n_restarts):
-                jobs.append((p, state, restart_seed(index, run_position, checkpoint, j), opt.scoring))
-                keys.append((seed, hit, step, checkpoint))
-    hits = pmap(run_restart, jobs, workers)
+                jobs.append((p, states[step], restart_seed(index, run_position, checkpoint, j), opt.scoring))
+                keys.append((seed, hit, step))
     tally = {}
-    for key, h in zip(keys, hits):
+    for key, h in zip(keys, pmap(run_restart, jobs, workers)):
         tally[key] = tally.get(key, 0) + h
-    return [(seed, hit, step, opt.n_restarts, k) for (seed, hit, step, _), k in tally.items()], checkpoints
+    return [(seed, hit, step, opt.n_restarts, k) for (seed, hit, step), k in tally.items()]
 
 
 def continued(p, fresh, workers, lengths=LENGTHS, n=N_CONTINUED, scoring=()):
-    """Step 5. Rows (seed, hit_at_1000, length, hit) for the first n hits and n non-hits.
+    """Step 3. Rows (seed, hit_at_1000, length, hit) for the first n hits and n non-hits.
 
     Non-hits must have cells left at step 1000 (size > 0). pick() instead asks that the run did not die out, which
     also admits a run that emptied in its last step; the two follow the two cluster scripts."""
@@ -235,7 +194,7 @@ def main():
           [(a.condition, s, int(h)) for s, _, h, _, _ in fresh])
     print(f"{a.condition}: {sum(r[2] for r in fresh)} of {N_FRESH} fresh runs are hits")
 
-    rows, _ = restarts(index, p, pick(fresh, N_FOCAL), a.workers)
+    rows = restarts(index, p, pick(fresh, N_FOCAL), a.workers)
     write(os.path.join(a.out, "restarts.csv"), ["condition", "seed", "hit_at_1000", "step", "n", "k"],
           [(a.condition, *r) for r in rows])
     write(os.path.join(a.out, "continued.csv"), ["condition", "seed", "hit_at_1000", "length", "hit"],

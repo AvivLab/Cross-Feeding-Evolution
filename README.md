@@ -157,12 +157,12 @@ To repeat the paper's full sets of simulations exactly as they were run (most of
 | Figs. 1 and 2, Extended Data Fig. 1 (diagrams) | | `figures/tikz/build.sh` |
 | Fig. 3a, b; Extended Data Table 4 | `tools/hit_rates.py`; `simulation/experiments.py main` | `figures/fig3.py`, `figures/tables.py` |
 | Fig. 3c; Extended Data Fig. 2 | `tools/reruns.py`; `simulation/experiments.py rerun` | `figures/fig3.py`, `figures/ed_fig2.py` |
-| Fig. 4a-c | `tools/restarts.py`; `simulation/path_dependence.py` | `figures/fig4.py` |
-| Fig. 4d | `tools/persistence.py`; `simulation/continued_runs.py` | `figures/fig4.py` |
+| Fig. 4 | `tools/restarts.py`; `simulation/path_dependence.py` | `figures/fig4.py` |
 | Extended Data Fig. 3 | `tools/trait_dynamics.py` | `figures/ed_fig3.py` (simulates) |
 | Extended Data Fig. 4 | `tools/population_time.py` | `figures/ed_fig5.py` (simulates) |
 | Extended Data Fig. 5; population sizes at scale k | `tools/population_size.py`; `simulation/experiments.py size`, `scale`, `main --N0 1000` | `figures/size_test.py`; sizes: `figures/scale_sizes.py` (simulates) |
 | Extended Data Fig. 6 | `tools/trait_dynamics.py` | `figures/ed_fig7.py` (simulates) |
+| Extended Data Fig. 7 | `tools/persistence.py`; `simulation/continued_runs.py` | `figures/ed_persistence.py` |
 | Extended Data Table 3 | `tools/event_order.py`; `simulation/experiments.py order` | `figures/tables.py` |
 | Population sizes by Y (first block of each condition) | `tools/population_time.py`, presets `sizes_by_Y_graded` and `sizes_by_Y_null` | |
 | Dead organisms that would accumulate over a run | `tools/population_time.py`; `simulation/dead_cells.py` | |

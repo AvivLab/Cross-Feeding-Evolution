@@ -8,7 +8,7 @@ SHORT = {"steps": 200}          # instead of the paper's 1000
 CHANGES = {
     "hit_rates": {"simulations": dict(SHORT, variant="e", Y="1.0, 10.0", count=4)},
     "reruns": {"simulations": dict(SHORT, source="runs", runs="e 10 3; e 10 4"), "reruns": {"n": 3}},
-    "restarts": {"simulations": SHORT, "restart": {"n_fresh": 8, "n_focal": 1, "n_restarts": 2, "fractions": "0.5",
+    "restarts": {"simulations": SHORT, "restart": {"n_fresh": 8, "n_focal": 1, "n_restarts": 2, "restart_steps": "0, 100",
                                                    "n_continued": 1, "lengths": "200, 300"}},
     "persistence": {"simulations": dict(SHORT, count=3), "continue": {"lengths": "200, 300"}},
     "event_order": {"simulations": dict(SHORT, Y="10.0", first=1000, count=3)},

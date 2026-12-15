@@ -8,7 +8,7 @@ import numpy as np
 from harness import PY, ROOT, check, read_csv, same_file
 
 OUTPUT = os.path.join(ROOT, "output")
-SCRIPTS = ["fig3", "fig4", "ed_fig2", "ed_fig3", "ed_fig5", "ed_fig7", "tables", "size_test"]
+SCRIPTS = ["fig3", "fig4", "ed_fig2", "ed_fig3", "ed_fig5", "ed_fig7", "ed_persistence", "tables", "size_test"]
 # The simulations the scripts keep in output/ (ed_fig7.npz is an older cache ed_fig7.py no longer reads or writes).
 CACHES = ["ed_fig3.npz", "ed_fig5.npz", "ed_fig7.npz", "ed_fig7_null1000.npz"]
 

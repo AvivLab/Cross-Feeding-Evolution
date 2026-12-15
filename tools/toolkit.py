@@ -118,7 +118,7 @@ def is_paper_scoring(settings):
 # Whole numbers of a tool's own settings that must be at least 1; the others may be 0 (detail.runs 0: none followed
 # in detail; reruns.max_points 0: all points).
 AT_LEAST_ONE = {"reruns.n", "restart.n_fresh", "restart.n_restarts", "dead_cells.window", "detail.bins"}
-NUMBER_LISTS = {"fractions": float, "lengths": int, "values": int}      # settings keys holding lists, and their kind
+NUMBER_LISTS = {"restart_steps": int, "lengths": int, "values": int}    # settings keys holding lists, and their kind
 
 
 def check_settings(tool, settings):
@@ -288,9 +288,9 @@ def check_own_settings(problems, tool, settings):
                     values_given = numbers(value, kind)
                     if not values_given:
                         problems.append(f"{where}: no values given")
-                    elif key == "fractions" and not all(0 <= x <= 1 for x in values_given):
-                        problems.append(f"{where}: fractions of the run lie between 0 and 1")
-                    elif key != "fractions" and min(values_given) <= 0:
+                    elif key == "restart_steps" and min(values_given) < 0:
+                        problems.append(f"{where}: steps must be 0 or more")
+                    elif key != "restart_steps" and min(values_given) <= 0:
                         problems.append(f"{where}: values must be above 0")
                 except ValueError:
                     problems.append(f"{where}: {value!r} is not a list of {'whole ' if kind is int else ''}numbers")

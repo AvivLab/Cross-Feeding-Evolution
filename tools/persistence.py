@@ -1,8 +1,8 @@
-"""Persistence: does cross-feeding last when a run goes on? (Fig. 4d)
+"""Persistence: does cross-feeding last when a run goes on? (Extended Data Fig. 7)
 
 Each chosen simulation, with its own parameters and seed, is continued and scored at each length. Those that are hits
 at the first length are followed to see how many still are at the later ones; the others, to see how many become hits.
-The presets are the runs of Fig. 4d (300 random hits and 100 random surviving non-hits per condition, drawn by
+The presets are the runs of Extended Data Fig. 7 (300 random hits and 100 random surviving non-hits per condition, drawn by
 simulation/continued_runs.py and listed in data/persistence.csv).
 
     python tools/persistence.py preset graded_Y10 --to my.json
@@ -26,7 +26,7 @@ FORM = [("Simulations", "simulations"),
                                                                   "sorted into hits and others at the first")]),
         ("Scoring", "scoring")]
 PRESETS = {name: {"name": f"{kit.VARIANTS[variant][0]} at Y = {Y:.3g}: 300 random hits, 100 others (1 to 2 hours)",
-                  "label": f"Fig. 4d, {name}: 300 random hits and 100 others to 10,000 steps (1-2 hours on 10 cores)",
+                  "label": f"Extended Data Fig. 7, {name}: 300 random hits and 100 others to 10,000 steps (1-2 hours on 10 cores)",
                   "settings": {"simulations": dict(source="file", file="data/persistence.csv", hits_only=False,
                                                    where=f"condition={name}, length=1000", variant=variant,
                                                    Y=repr(Y), N0=N0)}}
@@ -79,7 +79,7 @@ def summary(folder):
 
 
 def plots(folder):
-    """[(title, Figure)]: share of runs that are hits at each length (Fig. 4d)."""
+    """[(title, Figure)]: share of runs that are hits at each length (Extended Data Fig. 7)."""
     rows = kit.read_csv(os.path.join(folder, "runs.csv"))
     fig, (ax,) = kit.figure()
     kit.rate_plot(ax, {f"{condition}, {'hit' if hit == '1' else 'not'} at first": counts

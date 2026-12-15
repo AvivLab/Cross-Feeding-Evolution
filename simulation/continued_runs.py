@@ -1,4 +1,4 @@
-"""Figure 4d: does cross-feeding last? Randomly drawn simulations of the main set, continued to 10,000 steps.
+"""Extended Data Fig. 7: does cross-feeding last? Randomly drawn simulations of the main set, continued to 10,000 steps.
 
     python simulation/continued_runs.py --condition graded_Y10 --out results/persistence_Y10.csv
 
@@ -8,7 +8,7 @@ parameter vector and its own seed. One CSV row per simulation and length: hit, N
     python simulation/continued_runs.py --condition graded_Y10 --exchange --out results/exchange_Y10.csv
 
 The first 100 of those hits again, at steps 1000 and 10,000: the exchange X of the run and the median X of 10 of its
-drift runs, whether or not it is still a hit (data/persistence_exchange.csv, quoted in the Results). It shows whether
+drift runs, whether or not it is still a hit (data/persistence_exchange.csv, Extended Data Fig. 7b). It shows whether
 a run stops being a hit because its exchange falls or because drift alone comes to give as much.
 
 Drawing (random seed 0): hits from data/rerun_success.csv, set `revision` (null model: `revision_null_N0_1000`).

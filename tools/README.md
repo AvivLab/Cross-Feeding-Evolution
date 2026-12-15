@@ -8,8 +8,8 @@ scripts: they edit the same settings files and run the same commands.
 |---|---|---|
 | `hit_rates.py` | How often does cross-feeding arise in a model variant, and how does that depend on Y? | Fig. 3a, b; Extended Data Table 4 |
 | `reruns.py` | Does a hit cross-feed again with new seeds? | Fig. 3c; Extended Data Fig. 2 |
-| `restarts.py` | When is a run's outcome decided? Also continues runs of the one parameter vector | Fig. 4a-c |
-| `persistence.py` | Do hits stay hits when their runs go on, and do others become hits later? | Fig. 4d |
+| `restarts.py` | When is a run's outcome decided? Also continues runs of the one parameter vector | Fig. 4 |
+| `persistence.py` | Do hits stay hits when their runs go on, and do others become hits later? | Extended Data Fig. 7 |
 | `event_order.py` | Does reproducing before dying change the outcome? | Extended Data Table 3 |
 | `population_size.py` | Do hit rates and sizes change with N0, or with inflow, N0 and threshold scaled by k? | Extended Data Fig. 5; the sizes at scale k in its legend |
 | `population_time.py` | How large do populations get over a run, and how many dead organisms would there be? | Extended Data Fig. 4; dead organisms; population sizes by Y |
