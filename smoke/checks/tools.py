@@ -1,4 +1,4 @@
-"""The seven analysis tools (tools/): settings, every source of simulations, small real runs, results and plots."""
+"""The eight analysis tools (tools/): settings, every source of simulations, small real runs, results and plots."""
 import json
 import os
 import re
@@ -159,6 +159,76 @@ def settings_check_messages(ctx):
     for sim in ({"variant": "a, e"}, {"source": "runs", "runs": "e 10 3; a 10 4"}):
         text = refusal(f"several variants {sim}", kit.check_settings, t, kit.merged(t.DEFAULTS, {"simulations": sim}))
         ctx.expect("one variant" in text, f"{sim}: refused, but not for its variants: {text}")
+
+
+# Settings check_settings must refuse, and the words its message must use: (tool, changes, words).
+REFUSED = [
+    ("hit_rates", {"simulations": {"source": "vector"}}, "vector: cost is missing"),
+    ("hit_rates", {"simulations": {"blocks": ""}}, "names no block"),
+    ("hit_rates", {"simulations": {"blocks": "-2"}}, "block numbers start at 0"),
+    ("hit_rates", {"simulations": {"blocks": "a-b"}}, "is not a block or a range"),
+    ("hit_rates", {"simulations": {"first": -1}}, "first run"),
+    ("hit_rates", {"simulations": {"source": "runs", "runs": ""}}, "runs: none given"),
+    ("hit_rates", {"simulations": {"source": "runs", "runs": "e ten 3"}}, "is not 'variant Y run'"),
+    ("hit_rates", {"simulations": {"source": "file", "file": ""}}, "file: none given"),
+    ("hit_rates", {"simulations": {"bounds": {"N0": [1, 2]}}}, "is not a sampled parameter"),
+    ("hit_rates", {"simulations": {"bounds": {"mu": ["low", 1]}}}, "needs a low and a high number"),
+    ("hit_rates", {"scoring": {"s_min": 1.5}}, "specialization threshold"),
+    ("hit_rates", {"scoring": {"p_min": 101}}, "exchange threshold"),
+    ("restarts", {"simulations": {"seeds": "1, x"}}, "seeds"),
+    ("restarts", {"simulations": {"seeds": "", "count": 0}}, "number of runs"),
+    ("restarts", {"simulations": {"vector": {"A0": 2.0}}}, "vector: A0"),
+    ("restarts", {"simulations": {"vector": {"phi_percent": 150}}}, "vector: phi_percent"),
+    ("restarts", {"simulations": {"source": "sampled"}}, "not one of this tool's sources"),
+    ("restarts", {"restart": {"fractions": "0.5, 1.5"}}, "fractions of the run lie between 0 and 1"),
+    ("restarts", {"restart": {"lengths": "200, 0"}}, "values must be above 0"),
+    ("restarts", {"restart": {"lengths": "a lot"}}, "is not a list of whole numbers"),
+    ("restarts", {"restart": {"fractions": ""}}, "no values given"),
+    ("restarts", {"restart": {"n_restarts": 0}}, "restart.n_restarts"),
+    ("population_size", {"size": {"values": "30, -1"}}, "values must be above 0"),
+    ("reruns", {"reruns": {"n": 0}}, "reruns.n"),
+]
+# Simulations points() must refuse with a message: (what, tool, changes to its simulations, words).
+NO_POINTS = [
+    ("past a block", "hit_rates", {"first": 990, "count": 20, "blocks": "1"}, "a block has 1000 runs"),
+    ("a bad run", "hit_rates", {"source": "runs", "runs": "e 10"}, "is not 'variant Y run'"),
+    ("an empty file", "hit_rates", {"source": "file", "file": "EMPTY"}, "empty"),
+    ("a folder without runs.csv", "hit_rates", {"source": "file", "file": "FOLDER"}, "no runs.csv"),
+    ("an unknown column", "hit_rates", {"source": "file", "file": "data/block0_hits.csv", "where": "colour=red",
+                                        "hits_only": False}, "no column 'colour'"),
+    ("no hits", "hit_rates", {"source": "file", "file": "NOHITS", "hits_only": True}, "no hits to take"),
+    ("no rows of the variant", "hit_rates", {"source": "file", "file": "data/block0_hits.csv", "variant": "i",
+                                             "where": "", "hits_only": False}, "no runs of model variant i"),
+    ("no run columns", "hit_rates", {"source": "file", "file": "data/hit_counts.csv", "where": "",
+                                     "hits_only": False}, "needs variant, Y and run columns"),
+]
+
+
+@check()
+def every_settings_problem_is_named(ctx):
+    """check_settings refuses each kind of impossible setting the form can make (24: blocks, runs, files, ranges,
+    thresholds, seeds and vectors, the tools' own lists and counts), naming it in the form's words; and points()
+    refuses simulations that name no runs (8: past the end of a block, a bad run, an empty file, a folder without
+    runs.csv, an unknown column, no hits, no rows of the variant, a file without run columns), with a message."""
+    kit = tool_module("toolkit")
+    for name, changes, words in REFUSED:
+        t = tool_module(name)
+        settings = tool_settings(name, changes, "graded_Y10" if name == "restarts" else None)
+        text = refusal(f"{name} {changes}", kit.check_settings, t, settings)
+        ctx.expect(words in text, f"{name} {changes}: refused, but without {words!r}: {text}")
+    files = {"EMPTY": os.path.join(ctx.tmp, "empty.csv"), "FOLDER": ctx.tmp,
+             "NOHITS": os.path.join(ctx.tmp, "nohits.csv")}
+    with open(files["EMPTY"], "w") as f:
+        f.write("variant,Y,run,hit\n")
+    with open(files["NOHITS"], "w") as f:
+        f.write("variant,Y,run,hit\ne,10,3,False\n")
+    for what, name, changes, words in NO_POINTS:
+        if changes.get("file") in files:
+            changes = dict(changes, file=files[changes["file"]])
+        sim = tool_settings(name, {"simulations": changes})["simulations"]
+        text = refusal(what, kit.points, sim)
+        ctx.expect(words in text, f"{what}: refused, but without {words!r}: {text}")
+    return f"{len(REFUSED)} settings, {len(NO_POINTS)} sources"
 
 
 # ---- small runs --------------------------------------------------------------------------------------------------

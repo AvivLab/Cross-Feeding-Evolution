@@ -2,7 +2,7 @@
 
     python simulation/collect.py RESULT [RESULT ...] [--into results/data] [--set revision]
 
-Each RESULT is a CSV written by experiments.py or a folder written by path_dependence.py; its kind is recognised
+Each RESULT is a CSV written by experiments.py or continued_runs.py, or a folder written by path_dependence.py; its kind is recognised
 from its columns. The --into folder starts as a copy of data/ the first time. Rows for the conditions in the
 results then replace the recorded rows for the same condition, and new conditions are added, so the folder
 always holds a complete set. Draw the figures from it with
@@ -17,9 +17,11 @@ What each kind of result becomes:
     experiments.py size      size_test.csv
     experiments.py scale     popsize_test.csv (complete blocks of 1000 only)
     path_dependence.py       path_fresh.csv, path_restarts.csv, path_continued.csv
+    continued_runs.py        persistence.csv; with --exchange, persistence_exchange.csv
 A test_counts.csv row counts the runs given for that variant, Y and N0, so give all 100 blocks to repeat the
 recorded counts. A file given twice is read once.
 """
+# Changed 2026-12-14: comment cites Extended Data Table 4, not 2.
 import argparse
 import csv
 import os
@@ -41,6 +43,9 @@ HEADERS = {                       # the columns of each data file (data/README.m
     "path_fresh.csv": ["condition", "seed", "hit"],
     "path_restarts.csv": ["condition", "seed", "hit_at_1000", "step", "n", "k"],
     "path_continued.csv": ["condition", "seed", "hit_at_1000", "length", "hit"],
+    "persistence.csv": ["condition", "variant", "Y", "N0", "run", "seed", "hit_at_1000", "length", "hit", "N", "S",
+                        "P_nr", "mean_A"],
+    "persistence_exchange.csv": ["condition", "run", "length", "X", "X_drift"],
 }
 # Columns that say which condition a row belongs to. Recorded rows of a condition that appears in the
 # results are all dropped and replaced.
@@ -55,6 +60,8 @@ CONDITION = {
     "path_fresh.csv": ("condition",),
     "path_restarts.csv": ("condition",),
     "path_continued.csv": ("condition",),
+    "persistence.csv": ("condition",),
+    "persistence_exchange.csv": ("condition",),
 }
 
 
@@ -74,11 +81,22 @@ def read(path):
         return list(csv.DictReader(f))
 
 
-def value(x):
-    """Write numbers as the recorded files do: an empty cell where nothing was computed."""
-    if x in ("nan", "", None):
-        return ""
-    return x
+def cells(r):
+    """N, S, P_nr and hit of a run as the recorded files write them (data/README.md): N as a decimal (30.0); N, S and
+    P_nr empty for a run that died out (experiments.py gives N = 0 and S, P_nr NaN); P_nr empty where it was not
+    computed (experiments.py computes it only past the persistence and specialization tests, and gives NaN
+    otherwise), and "nan" where it was computed but no M2 was consumed."""
+    if true(r["extinct"]):
+        return {"extinct": r["extinct"], "N": "", "S": "", "P_nr": "", "hit": r["hit"]}
+    N, S, P = r["N"], r["S"], r["P_nr"]
+    tested = number(N) > N_MIN and number(S) > S_MIN          # the runs whose P_nr experiments.py computes
+    return {"extinct": r["extinct"], "N": repr(float(N)) if N not in ("", None) else "", "S": S or "",
+            "P_nr": "" if P in ("", None) or (P == "nan" and not tested) else P, "hit": r["hit"]}
+
+
+def number(x):
+    """A cell as a number; NaN if empty."""
+    return float(x) if x not in ("", None) else float("nan")
 
 
 def true(x):
@@ -103,7 +121,7 @@ def from_main(rows, out):
                                               "hits": sum(true(r["hit"]) for r in block)})
             else:
                 print(f"  {variant} Y={Y} N0={N0} block {b}: {len(block)} of {BLOCK} runs, left out of hit_counts.csv")
-        # runs left after each test, in the order the tests are applied (Extended Data Table 2)
+        # runs left after each test, in the order the tests are applied (Extended Data Table 4)
         alive = [r for r in runs if not true(r["extinct"])]
         persist = [r for r in alive if r["N"] and float(r["N"]) > N_MIN]
         special = [r for r in persist if r["S"] not in ("", "nan") and float(r["S"]) > S_MIN]
@@ -143,7 +161,7 @@ def per_run(rows, out, name, first):
     """Order and size tests: one row per run, in run order; first ("order" or "size") picks the leading columns."""
     for r in sorted(rows, key=lambda r: int(r["run"])):
         lead = {"Y": f"{float(r['Y']):g}", "arm": r["arm"]} if first == "order" else {"N0": r["N0"]}
-        out[name].append({**lead, "run": r["run"], **{c: value(r[c]) for c in ("extinct", "N", "S", "P_nr", "hit")}})
+        out[name].append({**lead, "run": r["run"], **cells(r)})
 
 
 def gather(paths, set_name):
@@ -164,6 +182,11 @@ def gather(paths, set_name):
             continue
         rows = read(path)
         cols = set(rows[0]) if rows else set()
+        kept_as_is = next((n for n in ("persistence.csv", "persistence_exchange.csv") if set(HEADERS[n]) == cols), None)
+        if kept_as_is:
+            out[kept_as_is] += rows
+            print(f"{path}: Fig. 4d results")
+            continue
         if not {"run", "hit"} <= cols:
             raise SystemExit(f"{path}: not an output of experiments.py (no run and hit columns)")
         if "trial" in cols:
@@ -192,12 +215,14 @@ def merge(name, new, folder):
     path = os.path.join(folder, name)
     old = read(path) if os.path.isfile(path) else []
     keys = {condition(name, r) for r in new}
-    # New rows take the recorded way of writing their Y, so the figures group them with the rows they replace.
+    # New rows take the recorded way of writing their Y: that of the rows they replace (rerun_success.csv writes 10 in
+    # one set and 10.0 in another), else the file's, so the figures group them with the recorded rows.
     y_as_recorded = {same_y(r["Y"]): r["Y"] for r in old if "Y" in r}
+    y_of_condition = {condition(name, r): r["Y"] for r in old if "Y" in r}
     warned, old_keys = set(), {condition(name, r) for r in old}
     for r in new:
         if "Y" in r and same_y(r["Y"]) in y_as_recorded:
-            old_y = y_as_recorded[same_y(r["Y"])]
+            old_y = y_of_condition.get(condition(name, r), y_as_recorded[same_y(r["Y"])])
             # A recorded label may be rounded (popsize_test.csv: 3.16 for 10^0.5); that is fine. A result run at a
             # rounded Y (0.316 where the recorded rows ran 10^-0.5) is a different simulation: warn.
             rounded_result = float(old_y) != float(r["Y"]) and old_y != same_y(r["Y"])

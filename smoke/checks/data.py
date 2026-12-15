@@ -218,24 +218,47 @@ def popsize_labels_and_ranges(ctx):
 
 @check()
 def path_files_agree(ctx):
-    """Fig. 4 files: 200 fresh runs per condition of path_points.csv, and no other condition; restarted and continued
-    runs are fresh runs with the same outcome at step 1000; 0 <= k <= n and steps 0-1000 in path_restarts.csv."""
+    """Fig. 4 files: 200 fresh runs per condition of path_points.csv, and no other condition; restarted runs
+    are fresh runs with the same outcome at step 1000, and so are the continued runs among those 200; 0 <= k <= n and steps 0-1000 in path_restarts.csv."""
     fresh = {(r["condition"], r["seed"]): r["hit"] for r in rows("path_fresh.csv")}
     conditions = Counter(r["condition"] for r in rows("path_fresh.csv"))
     points = {r["condition"] for r in rows("path_points.csv")}
     bad = [f"{c}: {n} fresh runs" for c, n in conditions.items() if n != 200]
     if set(conditions) != points:
         bad.append(f"conditions differ: fresh {sorted(conditions)}, points {sorted(points)}")
-    for name in ("path_restarts.csv", "path_continued.csv"):
-        for r in rows(name):
-            if fresh.get((r["condition"], r["seed"])) != r["hit_at_1000"]:
-                bad.append(f"{name}: {r['condition']} seed {r['seed']} not a fresh run with hit {r['hit_at_1000']}")
+    for r in rows("path_restarts.csv"):
+        if fresh.get((r["condition"], r["seed"])) != r["hit_at_1000"]:
+            bad.append(f"path_restarts.csv: {r['condition']} seed {r['seed']} not a fresh run with that outcome")
+    for r in rows("path_continued.csv"):              # some continued runs come from seeds past the 200 fresh runs
+        if fresh.get((r["condition"], r["seed"]), r["hit_at_1000"]) != r["hit_at_1000"]:
+            bad.append(f"path_continued.csv: {r['condition']} seed {r['seed']} has another outcome in path_fresh.csv")
     for r in rows("path_restarts.csv"):
         if not 0 <= int(r["k"]) <= int(r["n"]) or not 0 <= int(r["step"]) <= 1000:
             bad.append(f"path_restarts.csv: {r}")
     for r in rows("path_continued.csv"):
         if int(r["length"]) == 1000 and r["hit"] != r["hit_at_1000"]:
             bad.append(f"path_continued.csv: {r['condition']} seed {r['seed']} differs from itself at 1000")
+    ctx.expect(not bad, "; ".join(bad[:6]))
+
+
+@check()
+def persistence_files_agree(ctx):
+    """Fig. 4d files: per condition 300 hits and 100 others, each run at the same five lengths, with its outcome at
+    step 1000 as listed; the hits are in rerun_success.csv; persistence_exchange.csv holds only those hits."""
+    runs, bad = defaultdict(dict), []
+    for r in rows("persistence.csv"):
+        runs[r["condition"], r["run"], r["hit_at_1000"]][int(r["length"])] = r["hit"]
+    counts = Counter((c, hit) for c, _, hit in runs)
+    bad += [f"{key}: {n} runs" for key, n in counts.items() if n != (300 if key[1] == "1" else 100)]
+    bad += [f"{key}: {at}" for key, at in runs.items()
+            if sorted(at) != [1000, 2000, 3000, 5000, 10000] or at[1000] != key[2]]
+    sets = {"e": "revision", "a": "revision_null_N0_1000"}
+    known = {(r["set"], r["variant"], float(r["Y"]), r["run"]) for r in rows("rerun_success.csv")}
+    for r in rows("persistence.csv"):
+        if r["hit_at_1000"] == "1" and (sets[r["variant"]], r["variant"], float(r["Y"]), r["run"]) not in known:
+            bad.append(f"{r['condition']} run {r['run']} is not a recorded hit")
+    bad += [f"exchange: {r['condition']} run {r['run']}" for r in rows("persistence_exchange.csv")
+            if (r["condition"], r["run"], "1") not in runs]
     ctx.expect(not bad, "; ".join(bad[:6]))
 
 

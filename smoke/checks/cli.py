@@ -51,7 +51,7 @@ def same_value(mine, recorded):
 
 @check()
 def every_script_has_help(ctx):
-    """--help exits 0 for simulation/'s four scripts (printing a usage line) and for each of the seven tools, alone
+    """--help exits 0 for simulation/'s four scripts (printing a usage line) and for each of the eight tools, alone
     and after run, preset and show."""
     for script in ("experiments.py", "path_dependence.py", "collect.py", "dead_cells.py"):
         out = ctx.run(["python", sim(script), "--help"]).stdout
@@ -110,8 +110,9 @@ def experiments_warns_about_rounded_Y(ctx):
 
 @check(timeout=600)
 def collect_replaces_only_the_conditions_run(ctx):
-    """collect.py: a size run replaces data's N0 = 30 rows only and leaves every other data file as it was; a file
-    given twice counts once; a CSV that is not a run is refused."""
+    """collect.py: a size run replaces data's N0 = 30 rows only, with the recorded rows (written as data/ writes them;
+    P_nr empty where the release does not compute it), and leaves every other data file as it was; a file given
+    twice counts once; a CSV that is not a run is refused."""
     run = size_run(ctx, os.path.join(ctx.tmp, "size30.csv"), 6, 2, timeout=300)
     into = os.path.join(ctx.tmp, "data")
     ctx.run(["python", sim("collect.py"), run, run, "--into", into])
@@ -119,6 +120,9 @@ def collect_replaces_only_the_conditions_run(ctx):
     recorded = read_csv(os.path.join(DATA, "size_test.csv"))
     ctx.equal(sum(r["N0"] == "30" for r in got), 6, "N0 = 30 rows after collecting 6 runs (given twice)")
     ctx.equal([r for r in got if r["N0"] != "30"], [r for r in recorded if r["N0"] != "30"], "rows of the other N0")
+    want = {r["run"]: r for r in recorded if r["N0"] == "30"}
+    for r in (r for r in got if r["N0"] == "30"):          # as recorded, but P_nr left empty where not computed here
+        ctx.equal(dict(r, P_nr=r["P_nr"] or want[r["run"]]["P_nr"]), want[r["run"]], f"collected run {r['run']}")
     for name in os.listdir(DATA):
         if name != "size_test.csv" and name.endswith(".csv"):
             ctx.expect(same_file(os.path.join(DATA, name), os.path.join(into, name)),

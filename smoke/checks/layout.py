@@ -1,4 +1,4 @@
-"""Layout and documentation: files, review headers, READMEs, imports, requirements, privacy."""
+"""Layout and documentation: files, READMEs, imports, requirements, privacy."""
 import ast
 import os
 import re
@@ -52,11 +52,6 @@ def text(p):
         return f.read()
 
 
-def head(p, n):
-    """The first n lines of file p."""
-    return "\n".join(text(p).splitlines()[:n])
-
-
 @check()
 def python_compiles(ctx):
     """Every Python file of the release parses."""
@@ -68,28 +63,6 @@ def python_compiles(ctx):
         except SyntaxError as e:
             bad.append(f"{rel(p)}: {e}")
     ctx.expect(not bad, "; ".join(bad))
-    return f"{n} files"
-
-
-@check()
-def review_headers(ctx):
-    """Every non-empty .py and .sh file of simulation/, tools/, figures/, tests/, smoke/ and app/ has, in its first
-    40 lines, the two header marks REVIEW.md names. Skipped where REVIEW.md is not present (the published copy, whose
-    headers have no marks)."""
-    if not os.path.exists(REVIEW):
-        raise Skip("no REVIEW.md (it is only in the authors' copy)")
-    named = re.search(r"just below its docstring, with `([^`]+)` and `([^`:]+:)", text(REVIEW))
-    ctx.expect(named is not None, "REVIEW.md does not name the header marks")
-    marks = named.groups()
-    bad, n = [], 0
-    for p in files(".py", ".sh", under=OWN):
-        if not text(p).strip():
-            continue
-        n += 1
-        top = head(p, 40)
-        if not all(m in top for m in marks):
-            bad.append(rel(p))
-    ctx.expect(not bad, f"no {' and '.join(marks)} lines: " + ", ".join(bad))
     return f"{n} files"
 
 

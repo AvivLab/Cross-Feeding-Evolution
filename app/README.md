@@ -7,7 +7,7 @@ python app/main.py
 A window for each analysis tool, around the scripts in `../tools/`. It needs Python with Tkinter, plus
 numpy, scipy and matplotlib (`requirements.txt` one folder up).
 
-The launcher lists the tools (hit rates, re-runs, restarts and continued runs, event order, population size and
+The launcher lists the tools (hit rates, re-runs, restarts and continued runs, persistence, event order, population size and
 scale, population over time, trait dynamics; see the README one folder up), each with its question and a button that
 opens its window. Each window has:
 

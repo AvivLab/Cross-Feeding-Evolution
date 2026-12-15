@@ -13,6 +13,7 @@ The paper's four conditions (data/path_points.csv) are presets; their seeds come
     python tools/restarts.py preset graded_Y10 --to my.json
     python tools/restarts.py run my.json --out results/restarts
 """
+# Changed 2026-12-14: "decided" counts only the direction of the run's own outcome, as in figures/fig4.py.
 import os
 import sys
 
@@ -98,7 +99,9 @@ def run(settings, out, workers):
     columns = ("condition", "seed", "hit_at_end", "step", "n", "k")
     kit.write_csv(os.path.join(out, "restarts.csv"), [dict(zip(columns, (name, *r))) for r in rows])
 
-    # as path_dependence.continued: the first hits, and the first non-hits that ended with cells
+    # as path_dependence.continued: the first hits, and the first non-hits that ended with cells, from further
+    # fresh seeds if the fresh runs hold too few (pd.more_fresh).
+    fresh = pd.more_fresh(index, p, fresh, opt.n_continued, workers, p.steps, opt.scoring)
     hits = [(s, 1) for s, _, h, _, _ in fresh if h][:opt.n_continued]
     rest = [(s, 0) for s, _, h, _, size in fresh if not h and size > 0][:opt.n_continued]
     jobs = [(p, s, L, opt.scoring) for s, _ in hits + rest for L in opt.lengths]
@@ -122,12 +125,13 @@ def outcome_text(hit_at_end):
     return "hit" if hit_at_end == "1" else "no hit"
 
 
-def committed(points, high=0.9, low=0.1):
-    """First saved step after which the 95% interval of the restart share stays at or above `high` (decided:
-    cross-feeds) or at or below `low` (decided: does not); None if neither (as in figures/fig4.py)."""
+def committed(points, cross_feeds, high=0.9, low=0.1):
+    """First saved step from which the 95% interval of the restart share stays at or above `high` for a run that
+    ended as a hit (decided: cross-feeds), or at or below `low` for one that did not (decided: does not), so the
+    decision is in the direction of the run's own outcome; None if never (as in figures/fig4.py)."""
     for i, (step, _, _) in enumerate(points):
         rest = [kit.wilson(k, n) for _, k, n in points[i:]]
-        if all(lo >= high for _, lo, _ in rest) or all(hi <= low for _, _, hi in rest):
+        if (all(lo >= high for _, lo, _ in rest) if cross_feeds else all(hi <= low for _, _, hi in rest)):
             return step
     return None
 
@@ -140,11 +144,11 @@ def summary(folder):
     hits = sum(int(r["hit"]) for r in fresh)
     lines = [f"{settings['restart']['name']}: {hits} of {len(fresh)} fresh runs are hits "
              f"({kit.pct(hits, len(fresh))})",
-             "", "Restarts: hits among the restarts from each saved step (k of n); decided = first step after which "
-             "the interval stays above 0.9 or below 0.1"]
+             "", "Restarts: hits among the restarts from each saved step (k of n); decided = first step from which "
+             "the interval stays above 0.9 (hits) or below 0.1 (non-hits)"]
     for (seed, hit_at_end), group in by_run(rest).items():
         pts = sorted((int(r["step"]), int(r["k"]), int(r["n"])) for r in group)
-        decided = committed(pts)
+        decided = committed(pts, hit_at_end == "1")
         lines.append(f"  seed {seed} ({outcome_text(hit_at_end)}): " + ", ".join(f"{s}: {k}/{n}" for s, k, n in pts)
                      + f"; decided at {decided if decided is not None else 'no step'}")
     lines += ["", "Continued runs: hit at each length"]

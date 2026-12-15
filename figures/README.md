@@ -15,9 +15,9 @@ The diagrams need `latexmk` with pdfLaTeX, and PyMuPDF for cropping. Each script
 |---|---|---|
 | Figs. 1 and 2, Extended Data Fig. 1 | `tikz/build.sh` | TikZ sources in `tikz/` |
 | Fig. 3a, b | `fig3.py` | `hit_counts.csv` |
-| Fig. 3c | `fig3.py` | `rerun_success.csv`, set `revision` |
-| Fig. 4; the between-run test quoted in the Results (`fig4_dispersion.txt`) | `fig4.py` | `path_fresh.csv`, `path_restarts.csv`, `path_continued.csv` |
-| Extended Data Fig. 2 | `ed_fig2.py` | `rerun_success.csv`, set `revision` |
+| Fig. 3c | `fig3.py` | `rerun_success.csv`, sets `revision` and `revision_null_N0_1000` (null model) |
+| Fig. 4; the between-run test quoted in the Results (`fig4_dispersion.txt`) | `fig4.py` | `path_fresh.csv`, `path_restarts.csv`, `persistence.csv` |
+| Extended Data Fig. 2 | `ed_fig2.py` | `rerun_success.csv`, sets `revision` and `revision_null_N0_1000` (null model) |
 | Extended Data Fig. 3 | `ed_fig3.py` | simulated when run |
 | Extended Data Fig. 4 | `ed_fig5.py` | simulated when run (about 4 minutes on 10 cores) |
 | Extended Data Fig. 5 | `size_test.py` | `size_test.csv`, `hit_counts.csv` (null model at N0 = 100 and 1000; energy-graded start-size runs; k = 1 for panel c), `popsize_test.csv` |

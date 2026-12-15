@@ -1,4 +1,4 @@
-"""Extended Data Fig. 5 (and Extended Data Table 5): starting population size.
+"""Extended Data Fig. 5: starting population size.
 
     python figures/size_test.py     # writes size_test.pdf, size_test.png and the printed numbers, size_test.txt
 
@@ -11,6 +11,7 @@ b  Energy-graded model at N0 = 100 and 1000, Y = 0.1, 1 and 10: the start-size r
 c  Inflow, N0 and persistence threshold all multiplied by k = 10 and 100 (popsize_test.csv), from the same
    parameters and seeds as main blocks 0-9; k = 1 is those main blocks (hit_counts.csv, N0 = 100).
 """
+# Changed 2026-12-14: docstring no longer names an Extended Data Table 5, which does not exist.
 import os
 
 from common import GREEN, OUT, pct, read, tee

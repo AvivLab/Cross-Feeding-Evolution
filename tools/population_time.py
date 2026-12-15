@@ -5,11 +5,15 @@ Each run's size is followed from its event counts at every time step (as in figu
 counted as if they stayed in the chemostat until washed out: each step adds that step's deaths and removes a fraction
 phi (as in simulation/dead_cells.py). The ratio compares mean dead with mean living cells over the last steps (the
 window). Neither count affects the simulation. Sizes are saved in sizes.npz (one row per run, steps + 1 columns;
-0 once extinct).
+0 once extinct). The summary also gives each condition's extinct share and its mean size averaged over the steps
+each run was alive (up to extinction), for the runs that survived and for all runs
+(presets sizes_by_Y_graded and sizes_by_Y_null: population sizes at every Y).
 
     python tools/population_time.py preset dead_cells --to my.json
     python tools/population_time.py run my.json --out results/population_time
 """
+# Changed 2026-12-14: mean size up to extinction (column mean_N_alive), extinct share and all-runs mean in the
+# summary, and two presets for population sizes by Y.
 import os
 import sys
 
@@ -36,6 +40,15 @@ PRESETS = {
     "ed_fig4_null": {"name": "Null model started with 1000 organisms, one block (1000 runs)",
                     "label": "Extended Data Fig. 4: null model started with 1000, block 0 (1000 runs)",
                      "settings": {"simulations": {"variant": "a", "Y": "1.0", "N0": 1000}}},
+    "sizes_by_Y_graded": {"name": "Population sizes by Y: energy-graded model at 11 values of Y, one block "
+                                     "(11,000 runs, about 10 min)",
+                            "label": "Population sizes by Y: energy-graded model "
+                                     "at all 11 Y, block 0 (11,000 runs, about 10 min)",
+                            "settings": {"simulations": {"variant": "e", "Y": "grid", "N0": 100}}},
+    "sizes_by_Y_null": {"name": "Population sizes by Y: null model started with 100 organisms, one block (1000 runs)",
+                          "label": "Population sizes by Y: null model started with "
+                                   "100, block 0 (1000 runs)",
+                          "settings": {"simulations": {"variant": "a", "Y": "1.0", "N0": 100}}},
     "dead_cells": {"name": "Dead organisms: energy-graded model at Y = 1 and 10, one block (2000 runs)",
                   "label": "Dead organisms: energy-graded model at Y = 1 and 10, block 0 (2000 runs)",
                    "settings": {"simulations": {"variant": "e", "Y": "1.0, 10.0", "N0": 100}}},
@@ -53,11 +66,13 @@ def sizes_over_time(job):
         N[g] = N[g - 1] + births - deaths - washed_out
         dead[g] = (dead[g - 1] + deaths) * (1.0 - p.phi)
     survived = not result.extinct and len(result.A) > 0
+    lived = len(result.events) if result.extinct else p.steps + 1      # extinct: the steps before N reached 0
     if survived:
         living, dead_mean = float(N[-window:].mean()), float(dead[-window:].mean())
     else:
         living, dead_mean = "", ""
-    row = {"survived": survived, "final_N": len(result.A), "mean_N": float(N.mean()), "living": living,
+    row = {"survived": survived, "final_N": len(result.A), "mean_N": float(N.mean()),
+           "mean_N_alive": float(N[:lived].mean()), "living": living,
            "dead": dead_mean, "ratio": dead_mean / living if survived else ""}
     return row, N
 
@@ -82,6 +97,17 @@ def summary(folder):
     lines = ["Population size over runs that did not die out; dead/living = mean dead over mean living organisms in "
              "the window", f"{'condition':<34}{'runs':>6}{'alive':>7}{'median final':>14}{'mean N':>9}"
              f"{'dead/living median':>20}{'< 0.1':>8}{'> 1':>7}"]
+    sizes = ["", "Mean size averaged over the steps each run was alive (up to extinction), as in the response "
+                 "letter's population-size table", f"{'condition':<34}{'runs':>6}{'extinct':>9}{'surviving':>11}"
+                 f"{'all runs':>10}"]
+    for name, group in kit.groups(rows).items():
+        if not group[0].get("mean_N_alive"):            # results saved before this column existed
+            sizes = []
+            break
+        alive = [float(r["mean_N_alive"]) for r in group if kit.true(r["survived"])]
+        every = [float(r["mean_N_alive"]) for r in group]
+        sizes.append(f"{name:<34}{len(group):>6}{100 * (1 - len(alive) / len(group)):>8.1f}%"
+                     f"{(np.mean(alive) if alive else 0):>11.0f}{np.mean(every):>10.0f}")
     for name, group in kit.groups(rows).items():
         alive = [r for r in group if kit.true(r["survived"])]
         if not alive:
@@ -92,7 +118,7 @@ def summary(folder):
         mean_N = np.mean([float(r["mean_N"]) for r in alive])
         lines.append(f"{name:<34}{len(group):>6}{len(alive):>7}{final:>14.0f}{mean_N:>9.0f}{np.median(ratio):>20.5f}"
                      f"{100 * np.mean(ratio < 0.1):>7.1f}%{100 * np.mean(ratio > 1):>6.1f}%")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines + sizes) + "\n"
 
 
 def plots(folder):

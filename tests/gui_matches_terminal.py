@@ -30,6 +30,8 @@ CASES = [  # tool, paper settings, form fields changed to make the run small
     ("reruns", "fig3c_Y1_first100", {"reruns.max_points": "3", "reruns.check_original": True}),
     ("restarts", "graded_Y10", {"restart.n_fresh": "12", "restart.n_focal": "1", "restart.n_restarts": "3",
                                 "restart.n_continued": "1", "restart.lengths": "1000, 1500"}),
+    ("persistence", "graded_Y10", {"simulations.source": "runs", "simulations.runs": "e 10 3; e 10 4",
+                                   "continue.lengths": "1000, 1500"}),
     ("event_order", "table3_Y1", {"simulations.count": "20"}),
     ("population_size", "ed_fig5c_Y3.16_Y10", {"simulations.count": "15", "size.values": "1, 3"}),
     ("population_time", "ed_fig4_graded", {"simulations.count": "30"}),

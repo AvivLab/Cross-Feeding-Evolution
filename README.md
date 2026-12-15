@@ -90,13 +90,14 @@ python app/main.py
   <img src="docs/launcher.png" alt="The launcher" width="720" />
 </p>
 
-The launcher lists seven analyses, each with the question it answers:
+The launcher lists eight analyses, each with the question it answers:
 
 | Analysis | Question |
 |---|---|
 | Hit rates | How often does cross-feeding arise in a model variant, and how does that depend on Y? |
 | Re-runs | Does a hit cross-feed again when its parameters are run with new seeds? |
 | Restarts and continued runs | When during a run is its outcome decided, and does cross-feeding last when runs go on? |
+| Persistence of cross-feeding | Do hits stay hits when their runs go on, and do other runs become hits later? |
 | Event order | Does reproducing before dying, instead of dying before reproducing, change which runs cross-feed? |
 | Population size and scale | Do hit rates and population sizes change with the starting population or the scale of the chemostat? |
 | Population over time | How large do populations get over a run, and how many dead organisms would accumulate? |
@@ -143,10 +144,10 @@ python tools/hit_rates.py show results/my_run                      # print the s
 ```
 
 The settings files are JSON; `tools/README.md` describes every setting. The other tools are `reruns.py`,
-`restarts.py`, `event_order.py`, `population_size.py`, `population_time.py` and `trait_dynamics.py`.
+`restarts.py`, `persistence.py`, `event_order.py`, `population_size.py`, `population_time.py` and `trait_dynamics.py`.
 
 To repeat the paper's full sets of simulations exactly as they were run (most of them cluster jobs), use
-`simulation/experiments.py`, `simulation/path_dependence.py` and `simulation/dead_cells.py`, then
+`simulation/experiments.py`, `simulation/path_dependence.py`, `simulation/continued_runs.py` and `simulation/dead_cells.py`, then
 `simulation/collect.py` to turn their output into the files in `data/`; see `simulation/README.md`.
 
 ## Where each result of the paper comes from
@@ -156,12 +157,14 @@ To repeat the paper's full sets of simulations exactly as they were run (most of
 | Figs. 1 and 2, Extended Data Fig. 1 (diagrams) | | `figures/tikz/build.sh` |
 | Fig. 3a, b; Extended Data Table 4 | `tools/hit_rates.py`; `simulation/experiments.py main` | `figures/fig3.py`, `figures/tables.py` |
 | Fig. 3c; Extended Data Fig. 2 | `tools/reruns.py`; `simulation/experiments.py rerun` | `figures/fig3.py`, `figures/ed_fig2.py` |
-| Fig. 4 | `tools/restarts.py`; `simulation/path_dependence.py` | `figures/fig4.py` |
+| Fig. 4a-c | `tools/restarts.py`; `simulation/path_dependence.py` | `figures/fig4.py` |
+| Fig. 4d | `tools/persistence.py`; `simulation/continued_runs.py` | `figures/fig4.py` |
 | Extended Data Fig. 3 | `tools/trait_dynamics.py` | `figures/ed_fig3.py` (simulates) |
 | Extended Data Fig. 4 | `tools/population_time.py` | `figures/ed_fig5.py` (simulates) |
 | Extended Data Fig. 5; population sizes at scale k | `tools/population_size.py`; `simulation/experiments.py size`, `scale`, `main --N0 1000` | `figures/size_test.py`; sizes: `figures/scale_sizes.py` (simulates) |
 | Extended Data Fig. 6 | `tools/trait_dynamics.py` | `figures/ed_fig7.py` (simulates) |
 | Extended Data Table 3 | `tools/event_order.py`; `simulation/experiments.py order` | `figures/tables.py` |
+| Population sizes by Y (first block of each condition) | `tools/population_time.py`, presets `sizes_by_Y_graded` and `sizes_by_Y_null` | |
 | Dead organisms that would accumulate over a run | `tools/population_time.py`; `simulation/dead_cells.py` | |
 
 The `tools/` scripts are the general ones: every setting can be changed, and with the paper's settings their
@@ -194,7 +197,7 @@ Cross-Feeding-Evolution/
 | `tests/` | `python tests/reproduce_recorded.py` | [tests/README.md](tests/README.md) |
 | `smoke/` | `python smoke/run.py` | [smoke/README.md](smoke/README.md) |
 
-`simulation/` is the only model code; the tools, figures, tests and app all use it. The app's seven windows run the
+`simulation/` is the only model code; the tools, figures, tests and app all use it. The app's eight windows run the
 scripts in `tools/`.
 
 ## Earlier versions

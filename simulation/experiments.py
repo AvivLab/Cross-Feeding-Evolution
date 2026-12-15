@@ -1,10 +1,10 @@
 """Run the paper's simulations and write one CSV row per simulation.
 
     python simulation/experiments.py main  --variant e --Y 1 --blocks 0-99     Fig. 3a, b; Extended Data Table 4
-    python simulation/experiments.py main  --variant a --Y 1 --N0 1000         null baseline; Extended Data Fig. 5b
+    python simulation/experiments.py main  --variant a --Y 1 --N0 1000         null baseline; Extended Data Fig. 5a
     python simulation/experiments.py rerun --variant e --Y 1 --hits FILE.csv   Fig. 3c; Extended Data Fig. 2
     python simulation/experiments.py order --Y 10                              Extended Data Table 3
-    python simulation/experiments.py size  --N0 1000 --draws 2000              Extended Data Fig. 5a, b
+    python simulation/experiments.py size  --N0 1000 --draws 2000              Extended Data Fig. 5a
     python simulation/experiments.py scale --variant e --Y 10 --k 10 --blocks 0-9   Extended Data Fig. 5c
     (Fig. 4: simulation/path_dependence.py)
 
@@ -13,6 +13,7 @@ commands repeat the reported simulations exactly. The full main set is 100,000 s
 run on a cluster; use --blocks to split it up.
 """
 # Sampling and seeds follow the lab code's batch, re-run and test scripts.
+# Changed 2026-12-14: usage lines name the panels the null baseline and size runs feed.
 import argparse
 import csv
 import os

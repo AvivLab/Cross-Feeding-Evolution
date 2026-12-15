@@ -9,7 +9,8 @@ release (`tools/`, `figures/`, `tests/`) imports its model code from here.
 | `scoring.py` | The three tests that define a cross-feeding hit (persistence N > 50, specialization S > 0.3, exchange P_nr > 95), including the 100 matched drift runs |
 | `experiments.py` | Parameter sampling (Extended Data Table 1), seeds (Methods), and the command line for every set of simulations except Fig. 4's |
 | `stats.py` | Wilson intervals and the exact McNemar test, for the figures and the tools |
-| `path_dependence.py` | Fig. 4's simulations: fresh runs, restarts from saved states, and continued runs |
+| `path_dependence.py` | Fig. 4a-c's simulations: fresh runs and restarts from saved states (and continued runs of the same parameter vector, not shown in the paper) |
+| `continued_runs.py` | Fig. 4d's simulations: 300 random hits and 100 random surviving non-hits per condition, continued to 10,000 steps |
 | `collect.py` | Turns the output of the two scripts above into files like those in `data/`, so the figures can be drawn from new runs |
 | `dead_cells.py` | How many dead organisms would accumulate if they left only by outflow |
 

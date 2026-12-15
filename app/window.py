@@ -31,7 +31,7 @@ import toolkit as kit  # noqa: E402
 from model import death_probability, reproduction_probability  # noqa: E402  (simulation/, on the path kit sets)
 
 # The analysis windows, in the launcher's order.
-TOOLS = ["hit_rates", "reruns", "restarts", "event_order", "population_size", "population_time", "trait_dynamics"]
+TOOLS = ["hit_rates", "reruns", "restarts", "persistence", "event_order", "population_size", "population_time", "trait_dynamics"]
 ALL_Y = "all 11 Y values"           # shown for the tools' keyword "grid" (the paper says "Y values", not "grid")
 CHOICES = {"Y": [ALL_Y] + [repr(y) for y in kit.Y_GRID]}      # offered in the combo boxes
 
@@ -1197,4 +1197,5 @@ def analysis_gui(win, root=None, tool_name="reruns"):
                         command=lambda: command.get("1.0", "end").strip(), state=state, status=status,
                         workers=workers, load_json=load_json, save_json=save_json, defaults=defaults,
                         save_plots=save_plots, choose_results=choose_results, chooser=chooser, show_plot=show_plot,
-                        plot_area=plot_area, summary=summary, notebook=nb, results=results)
+                        plot_area=plot_area, summary=summary, notebook=nb, results=results,
+                        choose_folder=choose_folder, show_folder=show_folder, reveal=reveal)

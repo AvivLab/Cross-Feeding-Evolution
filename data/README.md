@@ -1,7 +1,7 @@
 # data/
 
 Recorded results of the full simulations, which the figures are drawn from. They were made by the lab's full code
-(the copy in `../app/`), mostly on a cluster; `../simulation/` repeats them (see `../tests/README.md`).
+(MCCP_Enzymes), mostly on a cluster; `../simulation/` repeats them (see `../tests/README.md`).
 `../simulation/collect.py` writes files of the same form from new runs.
 
 | File | Paper | One row per |
@@ -11,12 +11,14 @@ Recorded results of the full simulations, which the figures are drawn from. They
 | `block0_hits.csv` | Extended Data Fig. 6; the tests | hit of block 0 |
 | `rerun_success.csv` | Fig. 3c; Extended Data Fig. 2 | hit |
 | `order_test.csv` | Extended Data Table 3 | simulation |
-| `size_test.csv` | Extended Data Fig. 5a, b | simulation |
+| `size_test.csv` | Extended Data Fig. 5a | simulation |
 | `popsize_test.csv` | Extended Data Fig. 5c | block of 1000 simulations |
 | `path_points.csv` | Fig. 4 | condition (its parameter vector) |
 | `path_fresh.csv` | Fig. 4 | fresh run |
 | `path_restarts.csv` | Fig. 4a-c | saved step of a restarted run |
-| `path_continued.csv` | Fig. 4d | continued run and length |
+| `persistence.csv` | Fig. 4d | continued run and length |
+| `persistence_exchange.csv` | Results, whether cross-feeding lasts | hit and step (1000, 10,000) |
+| `path_continued.csv` | not in the paper; the tests | continued run and length |
 
 ## Columns
 
@@ -43,7 +45,13 @@ Recorded results of the full simulations, which the figures are drawn from. They
   cluster's earlier runs exactly); the 100-organism rows they replaced are no longer used.
 - `path_fresh.csv`: Fig. 4, the 200 fresh runs of each condition and whether each was a hit at step 1000 (the
   fresh-run rate, and the runs the restarts and continued runs were taken from).
-- `path_continued.csv`: Fig. 4d. Each continued run's state (`hit`) at run `length` 1000-10,000 steps.
+- `persistence.csv`: Fig. 4d. 300 random hits and 100 random surviving non-hits of the main simulations per
+  condition, each with its own parameters, scored at run `length` 1000-10,000 steps: `hit`, final size `N` (0 if it
+  died out), `S`, `P_nr` (empty where not computed) and `mean_A`. `run` = 1000 x block + position.
+- `persistence_exchange.csv`: for the first 100 of those hits at each energy-graded Y, the exchange `X` (%) at steps
+  1000 and 10,000 and the median X of 10 matched drift runs (`X_drift`); runs that died out are left out.
+- `path_continued.csv`: the same question for one parameter vector per condition (`path_points.csv`), 100 hits and
+  100 non-hits each. Fig. 4d used it until 2026-12-15; kept for the restarts tool and the tests.
 - `path_points.csv`: Fig. 4's four parameter vectors (`phi_percent` is the outflow in percent; `index` sets the
   seeds; `source` names the re-screened hit it was taken from).
 - `block0_hits.csv`: which simulations of block 0 were hits, for the tests and Extended Data Fig. 6.

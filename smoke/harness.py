@@ -35,8 +35,8 @@ HAS_TK = importlib.util.find_spec("_tkinter") is not None                # this 
 PY = sys.executable                                                      # "python" in ctx.run means this Python
 LEVELS = ("quick", "standard", "long")
 IGNORED = ("output", "results", os.path.join("smoke", "reports"), os.path.join("smoke", "work"))   # never guarded
-# The seven analysis tools of tools/, in the launcher's order.
-TOOLS = ["hit_rates", "reruns", "restarts", "event_order", "population_size", "population_time", "trait_dynamics"]
+# The eight analysis tools of tools/, in the launcher's order.
+TOOLS = ["hit_rates", "reruns", "restarts", "persistence", "event_order", "population_size", "population_time", "trait_dynamics"]
 CHECKS = []                     # filled by @check while a file of checks loads
 
 

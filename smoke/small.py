@@ -10,6 +10,7 @@ CHANGES = {
     "reruns": {"simulations": dict(SHORT, source="runs", runs="e 10 3; e 10 4"), "reruns": {"n": 3}},
     "restarts": {"simulations": SHORT, "restart": {"n_fresh": 8, "n_focal": 1, "n_restarts": 2, "fractions": "0.5",
                                                    "n_continued": 1, "lengths": "200, 300"}},
+    "persistence": {"simulations": dict(SHORT, count=3), "continue": {"lengths": "200, 300"}},
     "event_order": {"simulations": dict(SHORT, Y="10.0", first=1000, count=3)},
     "population_size": {"simulations": dict(SHORT, variant="a", Y="1.0", count=3),
                         "size": {"mode": "start", "values": "30, 60"}},
@@ -25,6 +26,7 @@ FILES = {
     "hit_rates": ["runs.csv"],
     "reruns": ["points.csv", "reruns.csv"],         # design.csv too when the source is the sampled design
     "restarts": ["fresh.csv", "restarts.csv", "continued.csv"],
+    "persistence": ["runs.csv"],
     "event_order": ["runs.csv"],
     "population_size": ["runs.csv"],
     "population_time": ["runs.csv", "sizes.npz"],

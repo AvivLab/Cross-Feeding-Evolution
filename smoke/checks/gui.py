@@ -149,7 +149,7 @@ def started_run(root, h, seconds=60):
 
 @check(needs=NEEDS)
 def launcher_opens_every_window(ctx):
-    """The launcher shows a button for each of the seven analyses, in order, and Quit, and no other; each opens one
+    """The launcher shows a button for each of the eight analyses, in order, and Quit, and no other; each opens one
     window and hides the launcher, and the window's Back shows the launcher again."""
     tk, _ = app_modules()
     import main as launcher
@@ -188,7 +188,7 @@ def launcher_opens_every_window(ctx):
     ctx.expect(not bad, f"problems opening windows: {bad[:4]}")
     ctx.expect(all(x[3] == "withdrawn" for x in seen if x[0] == "opened"), "the launcher stays shown behind a window")
     backs = [x for x in seen if x[0] == "back"]
-    ctx.equal(len(backs), 7, "analysis windows closed with Back")
+    ctx.equal(len(backs), 8, "analysis windows closed with Back")
     ctx.expect(all(x[2] == "normal" for x in backs), f"Back did not show the launcher again: {backs}")
 
 
@@ -529,3 +529,85 @@ def save_folder_works_anywhere(ctx):
     ctx.equal(analysis.portable(str(analysis.ROOT / "data" / "hit_counts.csv")), os.path.join("data", "hit_counts.csv"),
               "a data file's path")
     ctx.equal(analysis.portable("/elsewhere/x.csv"), "/elsewhere/x.csv", "a path outside the code folder")
+
+
+def texts(w):
+    """The text of every label inside w."""
+    out = []
+    for x in widgets(w):
+        try:
+            out.append(str(x.cget("text")))
+        except Exception:
+            pass
+    return out
+
+
+@check(needs=NEEDS)
+def form_details_and_folder_buttons(ctx):
+    """The parts of a window the other checks do not press: the curves say to choose one variant when two are given,
+    and for sampled runs draw the first parameter sets of the block and run chosen; a tooltip shows after its delay
+    and hides on leaving, and none shows if the pointer leaves first; Save to a folder that cannot be written shows
+    a message; Choose… refuses a folder that cannot be written, and keeps one that can; Show Folder makes the folder
+    and opens it, and Show Folder on the Results tab opens the run's folder (the file browser stood in); Pause with
+    nothing running does nothing; app/main.py --help prints its usage."""
+    from pathlib import Path
+    with app(ctx) as (root, analysis, shown):
+        win, h = window(root, analysis, "hit_rates")
+        form = h["form"]
+        form.set(tool_settings("hit_rates", {"simulations": {"variant": "a, e"}}))
+        pump(root, 0.5)
+        ctx.expect(any("Choose one model variant" in t for t in texts(form.curves)), "two variants: no message")
+        form.set(tool_settings("hit_rates", {"simulations": {"variant": "e", "blocks": "2", "first": 10}}))
+        pump(root, 0.5)
+        ctx.expect(any("block 2, from run 10" in t for t in texts(form.curves)),
+                   f"curves of block 2 from run 10 not described: {texts(form.curves)}")
+        drawn, _ = form._curve_params("e")
+        kit = tool_module("toolkit")
+        ctx.equal(drawn, kit.draw_params("e", 1.0, 10 + analysis.CURVE_RUNS, b=2)[10:], "parameter sets drawn")
+
+        label = analysis.ttk.Label(win, text="x")
+        tip = analysis.Tooltip(label, "help text")
+        tip.enter()
+        pump(root, 0.7)
+        ctx.expect(tip.tip is not None, "tooltip not shown after its delay")
+        tip.leave()
+        ctx.expect(tip.tip is None and tip.pending is None, "tooltip not hidden on leaving")
+        tip.enter()
+        tip.leave()
+        pump(root, 0.7)
+        ctx.expect(tip.tip is None, "tooltip shown although the pointer left first")
+
+        del shown[:]
+        with mock.patch.object(analysis.filedialog, "asksaveasfilename", return_value="/dev/null/x.json"):
+            h["save_json"]()
+        ctx.expect(errors_shown(shown), "Save to a folder that cannot be written: no message")
+
+        home = Path(ctx.tmp) / "home"
+        with mock.patch.object(analysis, "config_file", return_value=home / "app.json"), \
+                mock.patch.dict(analysis.SAVE, {"folder": None}):
+            before = h["save_dir"].get()
+            del shown[:]
+            with mock.patch.object(analysis.filedialog, "askdirectory", return_value="/dev/null/runs"):
+                h["choose_folder"]()
+            ctx.expect(errors_shown(shown) and h["save_dir"].get() == before, "an unwritable folder was chosen")
+            chosen = str(Path(ctx.tmp) / "chosen runs")
+            with mock.patch.object(analysis.filedialog, "askdirectory", return_value=chosen):
+                h["choose_folder"]()
+            ctx.equal(h["save_dir"].get(), chosen, "the chosen folder")
+            ctx.expect((home / "app.json").exists() and chosen in (home / "app.json").read_text(),
+                       "the chosen folder is not remembered")
+            with mock.patch.object(analysis.filedialog, "askdirectory", return_value=""):
+                h["choose_folder"]()
+            ctx.equal(h["save_dir"].get(), chosen, "the folder after Cancel")
+            with mock.patch.object(analysis.subprocess, "Popen") as opened:
+                h["show_folder"]()
+                ctx.expect(os.path.isdir(chosen), "Show Folder did not make the folder")
+                ctx.expect(opened.called and opened.call_args[0][0][-1] == chosen, "Show Folder opened nothing")
+                h["state"]["folder"] = chosen
+                h["reveal"]()
+                ctx.equal(opened.call_args[0][0][-1], chosen, "Results' Show Folder")
+        h["pause"]()
+        ctx.expect(h["runner"].proc is None and not h["runner"].paused, "Pause with nothing running")
+        win.destroy()
+    p = ctx.run(["python", os.path.join(ROOT, "app", "main.py"), "--help"])
+    ctx.expect("--save-folder" in p.stdout, f"app/main.py --help: {p.stdout}")

@@ -2,7 +2,7 @@
 
     python tests/gui_smoke.py
 
-0. The launcher lists the seven analyses; each button opens its window.
+0. The launcher lists the eight analyses; each button opens its window.
 1. Every window opens, and every one of the paper's settings loads: the form gives back the same settings, and
    Save then Load JSON gives them back again.
 2. A bad number in the form is refused with a message, not run.

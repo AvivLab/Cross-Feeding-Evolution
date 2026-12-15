@@ -15,11 +15,14 @@ Steps:
 3. Saved steps: 0, 5, 10, 20, 40, 60, 80 and 100% of the reference step, the first step at which some cell's A
    differs from the starting A by more than 0.25, and the first at which over 1% of cells do.
 4. Restarts: from each saved state before step 1000, 100 runs to step 1000 with new seeds.
-5. Continued: the first 10 hits and 10 non-hits still alive at step 1000, run on with their own seed. Running
+5. Continued: the first 100 hits and 100 non-hits still alive at step 1000, run on with their own seed. Running
    on from the saved state with the saved random state is the same as running the seed for longer, which is
-   what is done here.
+   what is done here. When the 200 fresh runs hold fewer than 100 of either, further fresh seeds of the same
+   formula (i = 200, 201, ...) are run until they do (more_fresh); they are used only to pick continued runs.
 Seeds follow the cluster scripts that made the recorded data (HPC/path_dependence/ in the paper repository).
 """
+# Changed 2026-12-14: 100 continued runs of each kind (was 10, the recorded first 10 are among them);
+#   more_fresh supplies the extra fresh seeds this needs.
 # Condensed from the cluster scripts HPC/path_dependence/{pd_common,stability,
 #   contingency}.py, which ran the lab code; seeds, step grids and run selection are theirs.
 import argparse
@@ -39,7 +42,7 @@ T = 1000                              # length of a fresh run; a run's outcome i
 N_FRESH = 200                         # fresh runs per condition
 N_FOCAL = 5                           # restarted runs: this many hits and this many non-hits
 N_RESTARTS = 100                      # restarts from each saved step
-N_CONTINUED = 10                      # continued runs: this many hits and this many non-hits
+N_CONTINUED = 100                     # continued runs: this many hits and this many non-hits
 FRACTIONS = (0, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1)    # saved steps, as fractions of the reference step
 HIT_GRID = tuple(x / 20 for x in range(1, 21))       # 5%, 10%, ..., 100% of T: where a hit's reference step is sought
 DELTA, SHARE = 0.25, 0.01             # trait divergence: |A - A0| > 0.25 in any cell, and in over 1% of cells
@@ -104,6 +107,18 @@ def run_fresh(job):
     q = replace(p, steps=steps)
     res = simulate(q, seed)
     return seed, steps, score(q, res, *(scoring[0] if scoring else ()))["hit"], res.extinct, len(res.A)
+
+
+def more_fresh(index, p, fresh, n, workers, steps=T, scoring=(), batch=200, cap=20000):
+    """fresh (rows of run_fresh, seeds fresh_seeds(index) in order) extended by the next seeds of the same formula,
+    batch at a time, until it holds n hits and n non-hits with cells at the end (or cap runs). Only continued runs
+    are picked from the extra runs; the fresh-run rate and the restarted runs use the first N_FRESH."""
+    fresh = list(fresh)
+    while len(fresh) < cap and (sum(1 for r in fresh if r[2]) < n or
+                                sum(1 for r in fresh if not r[2] and r[4] > 0) < n):
+        seeds = [seed_base(index, 1) + i * 7919 for i in range(len(fresh), len(fresh) + batch)]
+        fresh += pmap(run_fresh, [(p, s, steps, scoring) for s in seeds], workers)
+    return fresh
 
 
 def pmap(fn, jobs, workers):
@@ -224,7 +239,8 @@ def main():
     write(os.path.join(a.out, "restarts.csv"), ["condition", "seed", "hit_at_1000", "step", "n", "k"],
           [(a.condition, *r) for r in rows])
     write(os.path.join(a.out, "continued.csv"), ["condition", "seed", "hit_at_1000", "length", "hit"],
-          [(a.condition, s, c, L, int(h)) for s, c, L, h in continued(p, fresh, a.workers)])
+          [(a.condition, s, c, L, int(h)) for s, c, L, h in
+           continued(p, more_fresh(index, p, fresh, N_CONTINUED, a.workers), a.workers)])
     print(f"wrote {a.out}")
 
 
