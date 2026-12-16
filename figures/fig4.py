@@ -215,7 +215,7 @@ def restart_panel(fig):
 def commitment_panel(fig, data):
     """Panel b: one small panel per condition; one line per restarted run, with the point where it commits."""
     label(fig, 0.255, 0.975, "b")
-    fig.text(0.275, 0.975, "Outcomes are committed by step 100 (most by 50) at $Y = 3.16$ and 10;\n"
+    fig.text(0.275, 0.975, "Most outcomes are committed by step 100 at $Y = 3.16$ and 10;\n"
              "late or never at $Y = 0.316$; null-model restarts rarely cross-feed before 900",
              fontsize=FS + 0.5, fontweight="bold", va="top")
     w, gap, x0 = 0.152, 0.016, 0.32

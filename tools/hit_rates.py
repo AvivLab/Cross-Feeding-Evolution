@@ -33,11 +33,16 @@ PRESETS = {
                                     f"workstation; the paper used a cluster)",
                            "settings": {"simulations": {"variant": v, "Y": "grid", "blocks": "0-99"}}}
        for v, name in (("e", "energy-graded model"), ("i", "hard-threshold model"))},
+    # Fig. 3b's null line: started with 1000 organisms; outcomes do not depend on Y, so one Y
+    "fig3b_a": {"name": "Null model started with 1000 organisms, 20 blocks (20,000 runs, over an hour)",
+               "label": "Fig. 3b, a: Null model, N0 = 1000, one Y (outcomes do not depend on Y), blocks 0-19 (20,000 "
+                         "runs, over an hour)",
+                "settings": {"simulations": {"variant": "a", "Y": "1.0", "blocks": "0-19", "N0": 1000}}},
     **{f"fig3b_{v}": {"name": f"{kit.VARIANTS[v][0]} at four values of Y, 20 blocks (80,000 runs; cluster-sized)",
                      "label": f"Fig. 3b, {v}: {kit.VARIANTS[v][0]} at four Y, blocks 0-19 (80,000 runs; a cluster "
                                f"job)",
                       "settings": {"simulations": {"variant": v, "Y": FIG3B_Y, "blocks": "0-19"}}}
-       for v in kit.VARIANTS},
+       for v in kit.VARIANTS if v != "a"},
     "table4_Y10": {"name": "Energy-graded model at Y = 10, one block (1000 runs)",
                   "label": "Extended Data Table 4, energy-graded model at Y = 10, first block (1000 runs)",
                    "settings": {"simulations": {"variant": "e", "Y": "10.0", "blocks": "0"}}},

@@ -3,7 +3,7 @@ import json
 import os
 import re
 
-from harness import ROOT, TOOLS, Fail, check, read_csv, same_file, tool_module, tool_settings, write_settings
+from harness import ROOT, TOOLS, Fail, check, read_csv, same_file, tool_module, tool_settings, use, write_settings
 from small import FILES, SHORT, settings_for
 
 HITS_Y10 = [3, 4, 6]            # block-0 hits of the energy-graded model at Y = 10 (data/block0_hits.csv)
@@ -101,7 +101,7 @@ def vector_differences(vector, row):
 @check()
 def presets_describe_the_paper_runs(ctx):
     """Preset simulations: hit_rates fig3a_block0 is the energy-graded model, 11 Y x 1000 runs of block 0; event_order
-    table3_Y10 runs 1000-1499; trait_dynamics ed_fig3 five runs (Extended Data Fig. 3); restarts' presets have
+    table3_Y10 runs 1000-1499; trait_dynamics ed_fig3 the 15 runs figures/ed_fig3.py draws; restarts' presets have
     each Fig. 4 condition's parameter vector, Y and N0 as path_points.csv gives them."""
     kit = tool_module("toolkit")
     a = preset_points("hit_rates", "fig3a_block0")
@@ -111,7 +111,10 @@ def presets_describe_the_paper_runs(ctx):
     ctx.equal(sorted({x[0]["Y"] for x in a}), sorted(10 ** (k / 2) for k in range(-8, 3)), "fig3a_block0 Y")
     t3 = preset_points("event_order", "table3_Y10")
     ctx.equal(sorted({x[0]["run"] for x in t3}), list(range(1000, 1500)), "table3_Y10 runs")
-    ctx.equal(len(preset_points("trait_dynamics", "ed_fig3")), 5, "ed_fig3 runs")
+    use("figures", "simulation")
+    from ed_fig3 import chosen_runs
+    ctx.equal([(x[0]["Y"], x[0]["run"]) for x in preset_points("trait_dynamics", "ed_fig3")], chosen_runs(),
+              "ed_fig3 runs")
     for row in read_csv(os.path.join(ROOT, "data", "path_points.csv")):
         (_, p, _), = preset_points("restarts", row["condition"], count=1, seeds="0")
         differ = vector_differences(kit.vector_of(p), row)

@@ -22,9 +22,14 @@ from scoring import drift_percentile_series, score
 NAME = "trait_dynamics"
 TITLE = "Trait dynamics"
 QUESTION = "How is the trait A distributed within populations, and how does that distribution change over a run?"
-ED_FIG3_RUNS = "e 0.001 17221; e 0.03162277660168379 27897; e 10 8787; e 10 13936; e 10 16612"  # Extended Data Fig. 3
+ED_FIG3_RUNS = (       # Extended Data Fig. 3: three hits at each Y, as figures/ed_fig3.py draws them
+    "e 0.1 50632; e 0.1 62943; e 0.1 84606; "
+    "e 0.31622776601683794 1743; e 0.31622776601683794 4167; e 0.31622776601683794 7675; "
+    "e 1.0 50893; e 1.0 65386; e 1.0 91261; "
+    "e 3.1622776601683795 17333; e 3.1622776601683795 20107; e 3.1622776601683795 23319; "
+    "e 10.0 4803; e 10.0 11448; e 10.0 13971")
 DEFAULTS = {"simulations": dict(kit.SIMULATIONS, source="runs", runs=ED_FIG3_RUNS, Y="", count=1000),
-            "detail": {"runs": 5, "bins": 25, "p_nr": True, "score": True}, "scoring": dict(kit.SCORING)}
+            "detail": {"runs": 15, "bins": 25, "p_nr": True, "score": True}, "scoring": dict(kit.SCORING)}
 SOURCES = list(kit.SOURCES)
 FORM = [("Simulations", "simulations"),
         ("Detail", [("detail.runs", "Runs followed in detail", "int", "the first runs: A, N and returns at every step"),
@@ -33,11 +38,11 @@ FORM = [("Simulations", "simulations"),
                     ("detail.score", "Score every run", "bool", "off: traits only, faster")]),
         ("Scoring", "scoring")]
 PRESETS = {
-    "ed_fig3": {"name": "Five energy-graded hits, followed at every step (a few minutes)",
-               "label": "Extended Data Fig. 3: the five energy-graded hits drawn at random, every step "
-                         "(a few minutes)",
+    "ed_fig3": {"name": "Fifteen energy-graded hits, followed at every step (a few minutes)",
+               "label": "Extended Data Fig. 3: three energy-graded hits drawn at random at each Y from 0.1 to "
+                         "10, every step (a few minutes)",
                 "settings": {"simulations": {"source": "runs", "runs": ED_FIG3_RUNS},
-                             "detail": {"runs": 5, "p_nr": True, "score": True}}},
+                             "detail": {"runs": 15, "p_nr": True, "score": True}}},
     "ed_fig6_graded": {"name": "Energy-graded model at Y = 1, one block, final traits (1000 runs)",
                       "label": "Extended Data Fig. 6: energy-graded model, Y = 1, block 0, final traits (1000 runs)",
                        "settings": {"simulations": {"source": "sampled", "variant": "e", "Y": "1.0", "N0": 100},
@@ -140,9 +145,10 @@ def plots(folder):
     rows = kit.read_csv(os.path.join(folder, "runs.csv"))
     out = []
     dynamics = np.load(os.path.join(folder, "dynamics.npz"))
-    detailed = [i for i, r in enumerate(rows) if kit.true(r["detailed"])][:8]
-    if detailed:
-        out.append(("Runs followed in detail", detail_figure(rows, dynamics, detailed)))
+    detailed = [i for i, r in enumerate(rows) if kit.true(r["detailed"])][:15]
+    for k in range(0, len(detailed), 5):                # five runs to a figure
+        title = "Runs followed in detail" + (f" ({k // 5 + 1})" if len(detailed) > 5 else "")
+        out.append((title, detail_figure(rows, dynamics, detailed[k:k + 5])))
     traits = np.load(os.path.join(folder, "traits.npz"))
     n_min = kit.scoring_args(settings)[0]
     by = kit.groups([(i, r) for i, r in enumerate(rows) if kit.survived(r, above=n_min)], lambda ir: kit.short(ir[1]))

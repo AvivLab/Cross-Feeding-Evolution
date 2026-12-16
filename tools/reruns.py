@@ -60,7 +60,7 @@ PRESETS = {
                                 "reruns": {"max_points": 0}}},
     "fig3c_graded": {"name": "Re-run all 36,303 recorded energy-graded hits at 11 values of Y (726,060 runs; "
                              "cluster-sized)",
-                    "label": "Fig. 3c and Extended Data Fig. 2 in full: all 36,303 energy-graded hits at 11 Y "
+                    "label": "Fig. 3c and Extended Data Fig. 2, energy-graded part: all 36,303 hits at 11 Y "
                               "(726,060 runs; a cluster job)",
                      "settings": {"simulations": dict(PAPER_HITS, variant="e", Y="grid"), "reruns": {"max_points": 0}}},
     "sampled_block0": {"name": "Simulate a block, then re-run its hits (hard-threshold model at Y = 0.1)",

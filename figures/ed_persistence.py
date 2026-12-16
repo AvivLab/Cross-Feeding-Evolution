@@ -3,11 +3,11 @@
     python figures/ed_persistence.py    # reads persistence.csv and persistence_exchange.csv; writes ed_persistence.pdf
                                         # and ed_persistence.txt (the numbers quoted in Results)
 
-a  Per condition, 300 hits and 100 simulations that were neither hits nor extinct at step 1000, each with its own
-   parameter vector: the share that passes the persistence and specialization tests at each step, and the share that
-   also passes the exchange test (is a hit).
+a  Per condition, 300 hits at each scored step and 100 non-hits (neither hits nor extinct at step 1000) at steps 1000
+   and 10,000, each with its own parameter vector: the share that passes all three tests (is a hit), passes only
+   persistence and specialization, is alive but fails one of these two, or has died out.
 b  Exchange X of the first 100 of those hits that were still alive at step 10,000, at steps 1000 and 10,000, beside
-   the median X of 10 of each run's matched drift runs.
+   the median X of 10 of each run's matched drift runs. Lines join the medians over runs.
 The exchange test compares a run with drift runs of its own length, so it gets harder to pass as drift spreads A: a run
 can stop being a hit while its exchange stays the same. Panel b shows the two apart.
 """
@@ -18,25 +18,30 @@ from common import OUT, pct, read, tee
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+from matplotlib.patheffects import withStroke
 
 from scoring import N_MIN, S_MIN
 
 CONDITIONS = {"graded_Y0.316": "$Y = 0.316$", "graded_Y3.16": "$Y = 3.16$", "graded_Y10": "$Y = 10$",
               "null_Y1": "Null model"}
 LENGTHS = [1000, 2000, 3000, 5000, 10000]
-BLUE, GREY, DRIFT = "#2f6db3", "#8c8c8c", "#d9a400"     # hits at step 1000, other runs (as in Fig. 4); drift runs
+BLUE, DRIFT = "#2f6db3", "#d9a400"                      # the runs (hits, as in Fig. 4); their matched drift runs
+FATES = [("passes all three tests (a hit)", BLUE), ("passes persistence and specialization only", "#9cc5f0"),
+         ("alive, fails persistence or specialization", "#9a958c"), ("died out", "#e0dcd4")]   # panel a, bottom to top
 MM, FS = 1 / 25.4, 7
 
 
 def passing():
-    """{(condition, hit at 1000, length): [runs, runs passing persistence and specialization, hits]}"""
-    out = defaultdict(lambda: [0, 0, 0])
+    """{(condition, hit at 1000, length): [runs, runs passing persistence and specialization, hits, runs alive]}"""
+    out = defaultdict(lambda: [0, 0, 0, 0])
     for r in read("persistence.csv"):
         two = float(r["N"]) > N_MIN and r["S"] != "" and float(r["S"]) > S_MIN
         row = out[r["condition"], int(r["hit_at_1000"]), int(r["length"])]
         row[0] += 1
         row[1] += two
         row[2] += int(r["hit"])
+        row[3] += float(r["N"]) > 0
     return out
 
 
@@ -51,50 +56,60 @@ def exchange():
     return {c: np.array(rows) for c, rows in out.items()}
 
 
-def panel_a(axes, counts):
-    """Share of runs passing two or all three tests, by step; hits at step 1000 in blue, the others in grey."""
-    for ax, (cond, name) in zip(axes, CONDITIONS.items()):
-        for first, color in ((0, GREY), (1, BLUE)):
-            for tests, style in ((1, dict(ls=(0, (3, 1.5)), mfc="white")), (2, dict(ls="-"))):
-                p, lo, hi = np.array([pct(counts[cond, first, L][tests], counts[cond, first, L][0])
-                                      for L in LENGTHS]).T
-                ax.errorbar(LENGTHS, p, yerr=np.clip([p - lo, hi - p], 0, None), color=color, marker="o", ms=3,
-                            lw=1, elinewidth=0.6, clip_on=False, **style)
-        ax.set_title(name, pad=6)
-        ax.set_xlim(500, 10300)
-        ax.set_ylim(0, 100)
-        ax.set_xticks([1000, 5000, 10000], ["1000", "5000", "10,000"])
-        ax.set_yticks([0, 25, 50, 75, 100], ["0", "25", "50", "75", "100"] if ax is axes[0] else [])
-    axes[0].set_ylabel("Runs passing (%)")
+def panel_a(ax, counts, cond):
+    """Fate of the 300 hits at each scored step (five bars) and of the 100 non-hits at steps 1000 and 10,000 (last two).
+
+    Error bars: 95% Wilson intervals of the two boundaries the text quotes, hits and runs passing two tests.
+    """
+    bars = [(x, L, counts[cond, 1, L]) for x, L in enumerate(LENGTHS)]
+    bars += [(x, L, counts[cond, 0, L]) for x, L in ((6, LENGTHS[0]), (7, LENGTHS[-1]))]
+    for x, _, (n, two, hits, alive) in bars:
+        edges = 100 * np.array([0, hits, two, alive, n]) / n
+        for (_, color), low, high in zip(FATES, edges, edges[1:]):
+            ax.bar(x, high - low, bottom=low, width=0.84, facecolor=color, edgecolor="white", lw=0.7)
+        for k in (hits, two):
+            p, low, high = pct(k, n)
+            if 0 < k < n:
+                ax.errorbar(x, p, [[p - low], [high - p]], color="0.1", elinewidth=0.7, zorder=4,
+                            path_effects=[withStroke(linewidth=1.8, foreground="white")])
+            if x == 4:                                  # the hits at step 10,000, as quoted in Results
+                ax.text(x + 0.5, p, f"{p:.0f}", ha="left", va="center", fontsize=FS - 0.5)
+    ax.set_xlim(-0.55, 7.5)
+    ax.set_xticks([x for x, *_ in bars], [f"{L // 1000}" for _, L, _ in bars])
+    ax.tick_params(axis="x", length=0, pad=2)
+    ax.spines["bottom"].set_visible(False)
+    for x, label in ((2, "300 hits"), (6.5, "100 non-hits")):
+        ax.text(x, -0.12, label, transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=FS - 0.5)
 
 
-def panel_b(axes, X):
-    """Exchange of each run (blue) and of drift alone (yellow) at steps 1000 and 10,000; bars are medians."""
+def panel_b(ax, v):
+    """Exchange of each run (blue) and of drift alone (yellow) at steps 1000 and 10,000; lines join the medians."""
     rng = np.random.default_rng(0)                      # sideways scatter of the dots only
-    for ax, cond in zip(axes, CONDITIONS):
-        for k, (x, color) in enumerate([(0, BLUE), (1, DRIFT), (2.6, BLUE), (3.6, DRIFT)]):
-            v = X[cond][:, k]
-            ax.plot(x + rng.uniform(-0.28, 0.28, len(v)), v, "o", ms=2, mew=0, color=color, alpha=0.45, clip_on=False)
-            ax.plot([x - 0.4, x + 0.4], [np.median(v)] * 2, color="black", lw=1.4, zorder=4)
-        ax.set_xlim(-0.6, 4.2)
-        ax.set_ylim(0, 100)
-        ax.set_xticks([0.5, 3.1], ["1000", "10,000"])
-        ax.set_yticks([0, 25, 50, 75, 100], ["0", "25", "50", "75", "100"] if ax is axes[0] else [])
-        ax.text(0.98, 1.0, f"n = {len(X[cond])}", transform=ax.transAxes, ha="right", va="bottom", fontsize=FS - 1,
-                color="#555555")
-    axes[0].set_ylabel("Exchange $X$ (%)")
+    for first, color in ((1, DRIFT), (0, BLUE)):
+        for column, x in ((first, 0), (first + 2, 1)):
+            ax.plot(x + rng.uniform(-0.2, 0.2, len(v)), v[:, column], "o", ms=2, mew=0, color=color,
+                    alpha=0.5, clip_on=False)
+        ax.plot([0, 1], np.median(v[:, [first, first + 2]], axis=0), "o-", color=color, lw=1.8, ms=5,
+                mec="white", mew=0.8, zorder=4, path_effects=[withStroke(linewidth=2.8, foreground="white")])
+    ax.set_xlim(-0.5, 1.5)
+    ax.set_xticks([0, 1], ["1000", "10,000"])
+    ax.grid(axis="y", color="0.92", lw=0.5)
+    ax.set_axisbelow(True)
+    ax.text(0.5, 1.02, f"{len(v)} of 100 runs alive", transform=ax.transAxes, ha="center", va="bottom",
+            fontsize=FS - 0.5, color="0.35")
 
 
 def report(counts, X):
-    print("Runs passing, % (95% Wilson interval): persistence and specialization; all three tests (hits)")
+    print("Runs passing, % (95% Wilson interval): persistence and specialization; all three tests (hits); "
+          "died out")
     for cond in CONDITIONS:
         for first in (1, 0):
             print(f"\n{cond}, {'hits' if first else 'others, alive'} at step 1000")
             for L in LENGTHS:
-                n, two, three = counts[cond, first, L]
+                n, two, three, alive = counts[cond, first, L]
                 a, b = pct(two, n), pct(three, n)
                 print(f"{L:>6}  {two:>3}/{n}  {a[0]:5.1f} ({a[1]:.1f}-{a[2]:.1f})   {three:>3}/{n}  "
-                      f"{b[0]:5.1f} ({b[1]:.1f}-{b[2]:.1f})")
+                      f"{b[0]:5.1f} ({b[1]:.1f}-{b[2]:.1f})   {n - alive:>3}/{n}")
     print("\nMedian exchange X (%), run and drift, at 1000 and 10,000; runs keeping at least half their X")
     graded = np.concatenate([X[c] for c in CONDITIONS if c != "null_Y1"])
     for name, v in [*((c, X[c]) for c in CONDITIONS), ("energy-graded, all", graded)]:
@@ -105,35 +120,41 @@ def report(counts, X):
 
 
 def main():
-    plt.rcParams.update({"font.size": FS, "axes.titlesize": FS, "axes.labelsize": FS, "xtick.labelsize": FS - 0.5,
+    plt.rcParams.update({"font.size": FS, "axes.titlesize": FS + 0.5, "axes.labelsize": FS, "xtick.labelsize": FS - 0.5,
                          "ytick.labelsize": FS - 0.5, "legend.fontsize": FS - 0.5, "pdf.fonttype": 42,
                          "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
                          "axes.spines.top": False, "axes.spines.right": False})
     counts, X = passing(), exchange()
     fig = plt.figure(figsize=(180 * MM, 128 * MM))
-    w, gap, x0 = 0.19, 0.048, 0.075
-    rows = [[fig.add_axes([x0 + j * (w + gap), y, w, 0.29]) for j in range(4)] for y in (0.565, 0.085)]
-    panel_a(rows[0], counts)
-    panel_b(rows[1], X)
-    for y, letter, title in ((0.985, "a", "Most energy-graded hits keep their size and specialization; fewer still "
-                                           "exchange more than drift does"),
-                             (0.475, "b", "In the energy-graded model exchange changes little; what drift alone gives "
+    w, gap, x0 = 0.208, 0.02, 0.068
+    for j, (cond, name) in enumerate(CONDITIONS.items()):
+        x = x0 + j * (w + gap) + 0.015 * (cond == "null_Y1")             # the null model stands a little apart
+        top, bottom = fig.add_axes([x, 0.59, w, 0.28]), fig.add_axes([x, 0.085, w, 0.29])
+        panel_a(top, counts, cond)
+        panel_b(bottom, X[cond])
+        top.set_title(name, pad=6)
+        for ax, label in ((top, "Runs (%)"), (bottom, "Exchange $X$ (%)")):
+            ax.set_ylim(0, 100)
+            ax.set_yticks([0, 25, 50, 75, 100])
+            ax.tick_params(axis="y", left=j == 0, labelleft=j == 0)
+            ax.spines["left"].set_visible(j == 0)
+            ax.set_ylabel(label if j == 0 else "")
+    for y, letter, title in ((0.988, "a", "Most energy-graded hits stay specialized but many stop exceeding drift; "
+                                           "most null-model hits die out"),
+                             (0.472, "b", "In the energy-graded model exchange changes little; what drift alone gives "
                                           "rises towards it")):
-        fig.text(0.012, y, letter, fontsize=8, fontweight="bold", va="top")
-        fig.text(0.035, y, title, fontsize=FS + 0.5, fontweight="bold", va="top")
-    for y in (0.495, 0.012):
-        fig.text(0.53, y, "Time step", ha="center", va="bottom")
-    black = dict(color="black", marker="o", ms=3, lw=1)
-    fig.legend(handles=[Line2D([], [], color=BLUE, lw=2, label="hits at step 1000 (300)"),
-                        Line2D([], [], color=GREY, lw=2, label="other runs alive at step 1000 (100)"),
-                        Line2D([], [], ls=(0, (3, 1.5)), mfc="white", label="pass persistence and specialization",
-                               **black),
-                        Line2D([], [], label="pass all three tests", **black)],
-               loc="upper left", bbox_to_anchor=(0.028, 0.96), ncol=4, frameon=False, columnspacing=1.2)
-    fig.legend(handles=[Line2D([], [], ls="", marker="o", ms=3, color=BLUE, label="the run (hits at step 1000)"),
-                        Line2D([], [], ls="", marker="o", ms=3, color=DRIFT, label="its matched drift runs (median of 10)"),
-                        Line2D([], [], color="black", lw=1.4, label="median over runs")],
-               loc="upper left", bbox_to_anchor=(0.028, 0.45), ncol=3, frameon=False, columnspacing=1.2)
+        fig.text(0.008, y, letter, fontsize=8, fontweight="bold", va="top")
+        fig.text(0.03, y, title, fontsize=FS + 0.5, fontweight="bold", va="top")
+    fig.text(0.52, 0.498, "Time step (thousands); hits and non-hits as scored at step 1000", ha="center", va="bottom")
+    fig.text(0.52, 0.008, "Time step", ha="center", va="bottom")
+    fig.legend(handles=[Patch(facecolor=color, label=label) for label, color in FATES], loc="upper left",
+               bbox_to_anchor=(0.021, 0.966), ncol=4, frameon=False, columnspacing=1.4, handlelength=1.1,
+               handleheight=1)
+    fig.legend(handles=[Line2D([], [], color=color, marker="o", lw=2, ms=5, mec="white", mew=0.8, label=label)
+                        for color, label in ((BLUE, "the runs (hits at step 1000)"),
+                                             (DRIFT, "drift alone (median of 10 matched drift runs)"))]
+               + [Line2D([], [], ls="", label="dots, single runs; lines join their medians")],
+               loc="upper left", bbox_to_anchor=(0.021, 0.45), ncol=3, frameon=False, columnspacing=1.4)
     fig.savefig(os.path.join(OUT, "ed_persistence.pdf"))
     tee("ed_persistence.txt")
     report(counts, X)

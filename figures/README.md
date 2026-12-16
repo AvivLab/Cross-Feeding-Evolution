@@ -23,7 +23,7 @@ The diagrams need `latexmk` with pdfLaTeX, and PyMuPDF for cropping. Each script
 | Extended Data Fig. 5 | `size_test.py` | `size_test.csv`, `hit_counts.csv` (null model at N0 = 100 and 1000; energy-graded start-size runs; k = 1 for panel c), `popsize_test.csv` |
 | Extended Data Fig. 6 | `ed_fig7.py` | `block0_hits.csv`, `size_test.csv` (null-model hit count); simulated when run (under a minute on 10 cores) |
 | Extended Data Fig. 7, and the numbers quoted with it (`ed_persistence.txt`) | `ed_persistence.py` | `persistence.csv`, `persistence_exchange.csv` |
-| Extended Data Tables 3 and 4, rates quoted in the Results | `tables.py` | `order_test.csv`, `test_counts.csv`, `hit_counts.csv` |
+| Extended Data Tables 3 and 4; the values of Fig. 3a and b; hit rates by curve steepness | `tables.py` | `order_test.csv`, `test_counts.csv`, `hit_counts.csv`, `rerun_success.csv` |
 | Population sizes at scale k (Extended Data Fig. 5c legend, Results) | `scale_sizes.py` | simulated when run (about half an hour; not in `make_figures.sh`) |
 | | `common.py` | Shared: data and output folders, colours, the null-model baseline N0, percentages with Wilson intervals, McNemar test, population size from event counts |
 
